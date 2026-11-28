@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@600&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f1f0eb; --panel: #fbfbf9; --panel-2: #ffffff; --ink: #141413; --mute: #6c6b66; --faint: #b7b6b0;
+  --line: rgba(20,20,19,.08); --line-2: rgba(20,20,19,.15); --accent: #ff2a00; --ok: #1f9d55;
+  --mono: "Geist Mono", ui-monospace, Consolas, monospace; --sans: Geist, Inter, "Segoe UI", sans-serif;
+  --ease: cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b0b0b; --panel: #121212; --panel-2: #171717; --ink: #f2f1ec; --mute: #8b8a85; --faint: #4d4c49;
+  --line: rgba(242,241,236,.08); --line-2: rgba(242,241,236,.15); } }
+:root[data-theme="dark"] { --bg: #0b0b0b; --panel: #121212; --panel-2: #171717; --ink: #f2f1ec; --mute: #8b8a85; --faint: #4d4c49;
+  --line: rgba(242,241,236,.08); --line-2: rgba(242,241,236,.15); }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 14px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+.mono { font-family: var(--mono); font-size: 11px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--mute); }
+button, input, select { font: inherit; color: inherit; }
+
+/* layout: nav | editor | live preview */
+.shell { display: grid; grid-template-columns: 210px minmax(0, 1fr) minmax(380px, 560px); min-height: 100vh; }
+nav { position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--line); padding: 22px 18px; display: flex; flex-direction: column; gap: 4px; }
+.logo { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+.logo i { width: 12px; height: 12px; border-radius: 3px; background: var(--accent); }
+.logo b { font-weight: 600; font-size: 16px; letter-spacing: -.3px; }
+.logo span { color: var(--mute); font-weight: 400; }
+nav a { display: flex; gap: 10px; align-items: baseline; padding: 9px 10px; border-radius: 10px; color: var(--ink); text-decoration: none; transition: background .2s; }
+nav a:hover { background: var(--panel); }
+nav a.on { background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+nav a em { font: 500 11px var(--mono); color: var(--mute); font-style: normal; }
+.navfoot { margin-top: auto; display: grid; gap: 10px; }
+.save { display: inline-flex; align-items: center; gap: 8px; }
+.save i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.save.busy i { background: #e8a200; } .save.err i { background: var(--accent); }
+
+main { padding: 26px 34px 80px; min-width: 0; overflow-x: clip; }
+section { padding: 6px 0 28px; border-bottom: 1px solid var(--line); margin-bottom: 26px; scroll-margin-top: 20px; }
+h2 { font-weight: 400; font-size: 30px; letter-spacing: -.8px; margin: 6px 0 4px; }
+.lede { color: var(--mute); margin: 0 0 22px; max-width: 60ch; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; }
+.field { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.field > * { min-width: 0; max-width: 100%; }
+.grid > * { min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+.field .hint { color: var(--mute); font-size: 12.5px; }
+input[type=text], input[type=url], select, input[type=number] { width: 100%; height: 40px; border-radius: 10px; border: 1px solid var(--line-2);
+  background: var(--panel-2); padding: 0 12px; outline: none; transition: border-color .2s, box-shadow .2s; }
+input:focus, select:focus { border-color: var(--ink); box-shadow: 0 0 0 3px var(--line); }
+.seg { display: flex; flex-wrap: wrap; padding: 3px; border-radius: 11px; background: var(--panel); border: 1px solid var(--line-2); gap: 2px; width: fit-content; max-width: 100%; min-width: 0; }
+.seg button { border: 0; background: transparent; padding: 7px 14px; border-radius: 8px; cursor: pointer; color: var(--mute); transition: background .2s, color .2s; }
+.seg button.on { background: var(--ink); color: var(--bg); }
+.sw { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sw button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); transition: transform .2s var(--ease); }
+.sw button:hover { transform: scale(1.1); }
+.sw button.on { border-color: var(--ink); }
+.sw input[type=color] { width: 34px; height: 34px; border: 1px solid var(--line-2); border-radius: 10px; padding: 2px; background: var(--panel-2); cursor: pointer; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); cursor: pointer; }
+.toggle input { display: none; }
+.toggle .k { width: 38px; height: 22px; border-radius: 22px; background: var(--faint); position: relative; transition: background .25s; flex: none; }
+.toggle .k::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .3s var(--ease); }
+.toggle input:checked + .k { background: var(--ink); }
+.toggle input:checked + .k::after { transform: translateX(16px); }
+:root[data-theme="dark"] .toggle input:checked + .k::after { background: var(--bg); }
+input[type=range] { width: 100%; accent-color: var(--ink); }
+
+/* deck editor */
+.tiles { display: grid; gap: 8px; }
+.trow { display: grid; grid-template-columns: 26px 46px minmax(0, 1fr) minmax(150px, 180px); grid-template-areas: "n ic lab kind" "n ic tgt acts"; row-gap: 6px; gap: 8px; align-items: center;
+  padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); animation: rowin .4s var(--ease); }
+.trow > .n { grid-area: n; } .trow > .ib { grid-area: ic; align-self: start; } .trow > input:nth-child(3) { grid-area: lab; }
+.trow > .kind { grid-area: kind; } .trow > :nth-child(5) { grid-area: tgt; } .trow > .acts { grid-area: acts; justify-content: flex-end; }
+@keyframes rowin { from { opacity: 0; transform: translateY(6px); } }
+.trow .n { font: 500 11px var(--mono); color: var(--mute); text-align: center; }
+.ib { width: 46px; height: 40px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel-2); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.ib img { max-width: 26px; max-height: 26px; border-radius: 5px; } .ib svg { width: 22px; height: 22px; } .ib .letter { font-weight: 600; }
+.acts { display: flex; gap: 4px; }
+.mini { height: 36px; min-width: 36px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--panel-2); cursor: pointer; padding: 0 10px; transition: transform .15s; }
+.mini:active { transform: scale(.94); }
+.mini.danger:hover { color: var(--accent); border-color: var(--accent); }
+.add { margin-top: 10px; height: 44px; width: 100%; border: 1px dashed var(--line-2); border-radius: 14px; background: transparent; cursor: pointer; color: var(--mute); }
+.add:hover { color: var(--ink); border-color: var(--ink); }
+
+/* icon picker */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; align-items: center; justify-content: center; z-index: 50; }
+.modal.open { display: flex; }
+.sheet { width: min(560px, 92vw); max-height: 80vh; overflow: auto; background: var(--bg); border: 1px solid var(--line-2); border-radius: 20px; padding: 20px; animation: pop .35s var(--ease); }
+@keyframes pop { from { opacity: 0; transform: scale(.97) translateY(8px); } }
+.pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin-top: 12px; }
+.pick button { height: 64px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: border-color .2s, transform .15s; }
+.pick button:hover { border-color: var(--ink); transform: translateY(-1px); }
+.pick img { max-width: 32px; max-height: 32px; border-radius: 6px; } .pick svg { width: 26px; height: 26px; }
+.upload { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; }
+
+/* preview */
+aside { position: sticky; top: 0; height: 100vh; border-left: 1px solid var(--line); padding: 26px 24px; display: flex; flex-direction: column; gap: 14px; }
+.frame { position: relative; width: 100%; aspect-ratio: 1024 / 600; border-radius: 18px; overflow: hidden; background: #000;
+  box-shadow: 0 0 0 10px #1b1b1b, 0 0 0 11px var(--line-2), 0 30px 60px rgba(0,0,0,.25); }
+.frame iframe { position: absolute; top: 0; left: 0; width: 1024px; height: 600px; border: 0; transform-origin: 0 0; }
+.status { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.status div { display: flex; justify-content: space-between; gap: 10px; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); margin-right: 6px; }
+.dot.on { background: var(--ok); }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; background: var(--ink); color: var(--bg);
+  padding: 10px 16px; border-radius: 999px; transition: .35s var(--ease); z-index: 60; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 1200px) {
+  .shell { grid-template-columns: 190px minmax(0, 1fr); }
+  aside { grid-column: 2; grid-row: 1; position: static; height: auto; border-left: 0; border-bottom: 1px solid var(--line); }
+  main { grid-column: 2; }
+}
+@media (max-width: 760px) { .shell { grid-template-columns: 1fr; } nav { display: none; } aside, main { grid-column: 1; } .grid { grid-template-columns: 1fr; }
+  .trow { grid-template-columns: 46px 1fr auto; } .trow .n, .trow .kind { display: none; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav>
+    <div class="logo"><i></i><b>Jarvis <span>Studio</span></b></div>
+    <a href="#look" class="on"><em>01</em>Look &amp; feel</a>
+    <a href="#deck"><em>02</em>Deck buttons</a>
+    <a href="#voice"><em>03</em>Voice &amp; AI</a>
+    <a href="#about"><em>04</em>Connection</a>
+    <div class="navfoot">
+      <span class="save mono" id="save"><i></i><span>Loading</span></span>
+      <div class="seg" id="studioTheme"><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
+    </div>
+  </nav>
+
+  <main>
+    <section id="look">
+      <div class="mono">01 — Look &amp; feel</div>
+      <h2>Make it yours.</h2>
+      <p class="lede">Every change saves instantly and appears on the tablet within a second. The preview on the right shows exactly what the tablet shows.</p>
+      <div class="grid">
+        <div class="field"><span class="mono">Theme</span>
+          <div class="seg" data-ui="theme"><button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="auto">Auto</button></div>
+          <span class="hint">Auto is light from 7 AM to 7 PM, dark at night.</span></div>
+        <div class="field"><span class="mono">Accent colour</span>
+          <div class="sw" id="accents"></div></div>
+        <div class="field"><span class="mono">Time colour</span>
+          <div class="sw" id="clockColors"></div><span class="hint">“Theme” uses your accent colour, so the clock changes with the theme.</span></div>
+        <div class="field"><span class="mono">Clock style</span>
+          <div class="seg" data-ui="clock_style"><button data-v="dot">Dot</button><button data-v="thin">Thin</button><button data-v="serif">Serif</button><button data-v="bold">Bold</button><button data-v="mono">Mono</button><button data-v="outline">Outline</button><button data-v="pixel">Pixel</button><button data-v="round">Round</button><button data-v="gradient">Gradient</button></div></div>
+        <div class="field"><span class="mono">Clock format</span>
+          <div class="seg" data-ui="clock_24h" data-bool><button data-v="false">12-hour</button><button data-v="true">24-hour</button></div></div>
+        <div class="field"><span class="mono">Brand name</span><input type="text" data-ui="brand" maxlength="24"></div>
+        <div class="field"><span class="mono">Subtitle</span><input type="text" data-ui="subtitle" maxlength="24"></div>
+        <div class="field"><span class="mono">Name style (or press and hold the name on the tablet)</span><select data-ui="brand_font"><option value="default">Clean (default)</option><option value="monoton">Neon — Monoton</option><option value="bungee-shade">Shade — Bungee Shade</option><option value="nabla">Nabla 3D (colour font)</option><option value="honk">Honk (colour font)</option><option value="rubik-glitch">Glitch</option><option value="press-start">Arcade — Press Start</option><option value="permanent-marker">Marker</option><option value="pacifico">Script — Pacifico</option><option value="orbitron">Sci-fi — Orbitron</option><option value="audiowide">Racing — Audiowide</option><option value="faster-one">Speed — Faster One</option><option value="creepster">Spooky — Creepster</option><option value="rubik-wet-paint">Wet paint</option><option value="zen-dots">Dots — Zen Dots</option><option value="major-mono">Mono — Major Mono</option><option value="bungee-spice">Spice (colour font)</option><option value="rampart">Outline — Rampart</option></select></div>
+        <div class="field wide"><span class="mono">Greeting</span>
+          <input type="text" data-ui="greeting_text" maxlength="60" placeholder="Leave empty for “Good morning / afternoon / evening”"></div>
+        <div class="field"><span class="mono">Section label · time</span><input type="text" data-ui="label_time" maxlength="24"></div>
+        <div class="field"><span class="mono">Section label · voice</span><input type="text" data-ui="label_voice" maxlength="24"></div>
+        <div class="field"><span class="mono">Section label · deck</span><input type="text" data-ui="label_deck" maxlength="24"></div>
+        <div class="field"><span class="mono">Deck columns</span>
+          <div class="seg" data-ui="deck_columns" data-int><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+        <label class="toggle"><span>Show greeting</span><input type="checkbox" data-ui="show_greeting"><span class="k"></span></label>
+        <label class="toggle"><span>Show voice panel</span><input type="checkbox" data-ui="show_voice"><span class="k"></span></label>
+        <label class="toggle"><span>Number the buttons</span><input type="checkbox" data-ui="show_numbers"><span class="k"></span></label>
+        <div class="field wide"><span class="mono">Interface font</span>
+          <div class="seg" data-ui="font"><button data-v="geist">Geist</button><button data-v="inter">Inter</button><button data-v="space">Space Grotesk</button><button data-v="dm">DM Sans</button><button data-v="manrope">Manrope</button><button data-v="poppins">Poppins</button><button data-v="jakarta">Jakarta</button><button data-v="nunito">Nunito</button><button data-v="sora">Sora</button></div></div>
+      </div>
+      <div class="mono" style="margin-top:28px">Mascot</div>
+      <div class="grid" style="margin-top:12px">
+        <label class="toggle"><span>Show the mascot</span><input type="checkbox" data-ui="mascot_on"><span class="k"></span></label>
+        <div class="field"><span class="mono">Mascot name</span><input type="text" data-ui="mascot_name" maxlength="16" placeholder="e.g. Bit"><span class="hint">It says “hi! I'm …” when you tap it.</span></div>
+        <div class="field"><span class="mono">Mascot colour</span><div class="sw" id="mascotColors"></div></div>
+        <div class="field"><span class="mono">Mascot size · <span id="msVal"></span>%</span><input type="range" min="70" max="150" step="5" data-ui="mascot_size" data-int></div>
+        <label class="toggle"><span>Film grain texture</span><input type="checkbox" data-ui="grain"><span class="k"></span></label>
+      </div>
+    </section>
+
+    <section id="deck">
+      <div class="mono">02 — Deck buttons</div>
+      <h2>Your Stream Deck.</h2>
+      <p class="lede">Up to 12 buttons. Each one opens a website or app, presses a laptop shortcut, controls volume, plays music, or asks Jarvis something out loud. Use ▶ to try a button on the laptop now.</p>
+      <div class="tiles" id="tiles"></div>
+      <button class="add" id="add">+ Add a button</button>
+    </section>
+
+    <section id="voice">
+      <div class="mono">03 — Voice &amp; AI</div>
+      <h2>How Jarvis sounds.</h2>
+      <p class="lede">The AI brain runs offline on your laptop. Only the spoken reply text goes to Microsoft's free voice service when “Natural online voice” is on.</p>
+      <div class="grid">
+        <div class="field"><span class="mono">Your name</span><input type="text" data-set="user_name" maxlength="30" placeholder="Used in greetings"></div>
+        <div class="field"><span class="mono">Wake word</span><input type="text" data-set="wake_word" maxlength="20"><span class="hint">What you say before a command.</span></div>
+        <div class="field"><span class="mono">Voice</span>
+          <div style="display:flex;gap:8px"><select data-set="voice" id="voiceSel"></select><button class="mini" id="hear">▶ Hear</button></div></div>
+        <label class="toggle" style="align-self:end"><span>Natural online voice</span><input type="checkbox" data-set="use_online_voice"><span class="k"></span></label>
+        <div class="field"><span class="mono">Follow-up window · <span id="awakeVal"></span> s</span>
+          <input type="range" min="3" max="30" data-set="awake_seconds"><span class="hint">After Jarvis answers, you can keep talking without saying the wake word.</span></div>
+        <div class="field"><span class="mono">“Play some music” plays</span><input type="text" data-set="default_music" maxlength="80"></div>
+        <div class="field"><span class="mono">AI model (Ollama)</span><input type="text" data-set="ollama_model" maxlength="40"></div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="mono">04 — Connection</div>
+      <h2>Behind the scenes.</h2>
+      <p class="lede">Plug the tablet into the laptop and Jarvis opens on it automatically. This Studio only works on this laptop; nobody else on your Wi-Fi can open it.</p>
+      <label class="toggle" style="margin-bottom:12px"><span>Keep working over Wi-Fi when unplugged<br><span class="hint" style="color:var(--mute);font-size:12.5px">Tablet and laptop must be on the same Wi-Fi. Plugging in still opens Jarvis automatically.</span></span><input type="checkbox" data-set="wifi_mode"><span class="k"></span></label>
+      <div class="status" id="status"></div>
+    </section>
+  </main>
+
+  <aside>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="mono">Live preview · 1024 × 600</span>
+      <div class="seg" data-ui="theme" style="transform:scale(.9);transform-origin:right"><button data-v="dark">Dark</button><button data-v="light">Light</button></div></div>
+    <div class="frame" id="frame"><iframe id="pv" src="about:blank" title="Tablet preview"></iframe></div>
+    <span class="mono">Buttons don't fire in the preview. Use ▶ next to a button to test it.</span>
+  </aside>
+</div>
+
+<div class="modal" id="modal"><div class="sheet">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px;font-weight:500">Choose an icon</b><button class="mini" id="closeModal">Close</button></div>
+  <div class="mono" style="margin-top:14px">Apps</div><div class="pick" id="pickBrand"></div>
+  <div class="mono" style="margin-top:14px">Symbols</div><div class="pick" id="pickGlyph"></div>
+  <div class="mono" style="margin-top:14px">Your uploads</div><div class="pick" id="pickCustom"></div>
+  <label class="upload mini" style="display:inline-flex;align-items:center">Upload image (PNG, JPG, SVG)<input type="file" id="file" accept=".png,.jpg,.jpeg,.webp,.svg,.gif" hidden></label>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="/icons/glyphs.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+/* online: every request carries the secret key from this page's address */
+const K = new URLSearchParams(location.search).get('k') || '';
+const api = p => K ? p + (p.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(K) : p;
+$('pv').src = api('/tablet?preview=1');
+let S = null, saveT = null, pickFor = -1;
+const ACCENTS = ['#ff2a00', '#ff8a00', '#f5c400', '#2fcf74', '#14b8a6', '#3d7bff', '#7c5cff', '#ec4899', '#141413'];
+const KINDS = { url: 'Open website', app: 'Open app', shortcut: 'Laptop shortcut', media: 'Volume / media', music: 'Play music', say: 'Ask Jarvis (spoken)', panel: 'Open on tablet' };
+const PANELS = { ytmusic: 'YouTube Music browser' };
+const SHORT = { desktop: 'Show desktop', new_tab: 'New tab', close_tab: 'Close tab', next_tab: 'Next tab', reopen_tab: 'Reopen tab', back: 'Go back',
+  refresh: 'Refresh', fullscreen: 'Full screen', switch_window: 'Switch window', minimize: 'Minimise', maximize: 'Maximise',
+  close_window: 'Close window', screenshot: 'Screenshot', lock: 'Lock laptop' };
+const MEDIA = { volume_up: 'Volume up', volume_down: 'Volume down', mute: 'Mute', pause: 'Pause', play: 'Play / resume', next: 'Next song', previous: 'Previous song' };
+
+function toast(t) { $('toast').textContent = t; $('toast').classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('show'), 1800); }
+function setSave(state, text) { $('save').className = 'save mono ' + state; $('save').lastChild.textContent = text; }
+
+async function load() {
+  S = await (await fetch(api('/api/state'))).json();
+  bindUI(); renderTiles(); renderVoices(); renderStatus();
+  setSave('', 'Saved · live');
+}
+function queueSave() {
+  setSave('busy', 'Saving…'); clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    try {
+      const r = await fetch(api('/api/save'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ settings: S.settings, ui: S.ui, deck: S.deck }) });
+      setSave(r.ok ? '' : 'err', r.ok ? 'Saved · live on tablet' : 'Could not save');
+    } catch (e) { setSave('err', 'Jarvis is not running'); }
+  }, 300);
+}
+
+/* ---------- look ---------- */
+function bindUI() {
+  document.querySelectorAll('[data-ui]').forEach(el => {
+    const key = el.dataset.ui;
+    if (el.classList.contains('seg')) {
+      const sync = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(S.ui[key]) === b.dataset.v));
+      el.querySelectorAll('button').forEach(b => b.onclick = () => {
+        S.ui[key] = 'bool' in el.dataset ? b.dataset.v === 'true' : 'int' in el.dataset ? +b.dataset.v : b.dataset.v;
+        document.querySelectorAll('[data-ui="' + key + '"].seg').forEach(s => s._sync && s._sync());
+        queueSave();
+      });
+      el._sync = sync; sync();
+    } else if (el.type === 'checkbox') {
+      el.checked = !!S.ui[key]; el.onchange = () => { S.ui[key] = el.checked; queueSave(); };
+    } else {
+      el.value = S.ui[key] ?? ''; el.oninput = () => { S.ui[key] = el.value; queueSave(); };
+    }
+  });
+  document.querySelectorAll('[data-set]').forEach(el => {
+    const key = el.dataset.set;
+    if (el.type === 'checkbox') { el.checked = !!S.settings[key]; el.onchange = () => { S.settings[key] = el.checked; queueSave(); }; }
+    else {
+      el.value = S.settings[key] ?? '';
+      const ev = el.tagName === 'SELECT' ? 'onchange' : 'oninput';
+      el[ev] = () => { S.settings[key] = el.type === 'range' ? +el.value : el.value; if (key === 'awake_seconds') $('awakeVal').textContent = el.value; queueSave(); };
+    }
+  });
+  $('awakeVal').textContent = S.settings.awake_seconds;
+  const box = $('accents'); box.innerHTML = '';
+  ACCENTS.forEach(c => { const b = document.createElement('button'); b.style.background = c; b.title = c;
+    b.onclick = () => { S.ui.accent = c; renderAccents(); queueSave(); }; box.appendChild(b); });
+  const pick = document.createElement('input'); pick.type = 'color'; pick.title = 'Any colour';
+  pick.oninput = () => { S.ui.accent = pick.value; renderAccents(); queueSave(); };
+  box.appendChild(pick); renderAccents();
+  const cb = $('clockColors'); cb.innerHTML = '';
+  const auto = document.createElement('button'); auto.className = 'mini'; auto.textContent = 'Theme'; auto.style.cssText = 'width:auto;height:30px;border-radius:15px;padding:0 12px;background:var(--panel-2)';
+  auto.onclick = () => { S.ui.clock_color = ''; renderClock(); queueSave(); }; cb.appendChild(auto);
+  ['#ff2a00', '#ff8a00', '#f5c400', '#2fcf74', '#3d7bff', '#7c5cff', '#ec4899', '#9ad7ff'].forEach(c => {
+    const b = document.createElement('button'); b.style.background = c; b.title = c;
+    b.onclick = () => { S.ui.clock_color = c; renderClock(); queueSave(); }; cb.appendChild(b); });
+  const cp = document.createElement('input'); cp.type = 'color'; cp.title = 'Any colour';
+  cp.oninput = () => { S.ui.clock_color = cp.value; renderClock(); queueSave(); }; cb.appendChild(cp);
+  renderClock();
+  // mascot colour: "Theme" (follows the text colour) or any colour
+  const mb = $('mascotColors'); mb.innerHTML = '';
+  const def = document.createElement('button'); def.className = 'mini'; def.textContent = 'Default';
+  def.style.cssText = 'width:auto;height:30px;border-radius:15px;padding:0 12px;background:var(--panel-2)';
+  def.onclick = () => { S.ui.mascot_color = ''; renderMascot(); queueSave(); }; mb.appendChild(def);
+  ['#ff2a00', '#3d7bff', '#2fcf74', '#ec4899', '#f5c400', '#7c5cff', '#9ad7ff', '#f2f1ec'].forEach(c => {
+    const b = document.createElement('button'); b.style.background = c; b.title = c;
+    b.onclick = () => { S.ui.mascot_color = c; renderMascot(); queueSave(); }; mb.appendChild(b); });
+  const mp = document.createElement('input'); mp.type = 'color'; mp.oninput = () => { S.ui.mascot_color = mp.value; renderMascot(); queueSave(); };
+  mb.appendChild(mp); renderMascot();
+  const ms = document.querySelector('[data-ui="mascot_size"]');
+  $('msVal').textContent = S.ui.mascot_size; ms.addEventListener('input', () => { $('msVal').textContent = ms.value; S.ui.mascot_size = +ms.value; });
+}
+function renderMascot() {
+  const c = (S.ui.mascot_color || '').toLowerCase(), mb = $('mascotColors');
+  mb.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.textContent === 'Default' ? !c : b.title.toLowerCase() === c));
+  mb.querySelector('.mini').style.borderColor = c ? '' : 'var(--ink)';
+}
+function renderClock() {
+  const c = (S.ui.clock_color || '').toLowerCase(), cb = $('clockColors');
+  cb.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.textContent === 'Theme' ? !c : b.title.toLowerCase() === c));
+  cb.querySelector('.mini').style.borderColor = c ? '' : 'var(--ink)';
+  if (c) cb.querySelector('input').value = c;
+}
+function renderAccents() {
+  const btns = $('accents').querySelectorAll('button'); btns.forEach(b => b.classList.toggle('on', b.title.toLowerCase() === S.ui.accent.toLowerCase()));
+  $('accents').querySelector('input').value = S.ui.accent;
+  document.documentElement.style.setProperty('--accent', S.ui.accent);
+}
+
+/* ---------- deck ---------- */
+function iconCell(icon, label) {
+  const h = window.jarvisIcon(icon); const d = document.createElement('span'); d.innerHTML = h;
+  const l = d.querySelector('.letter'); if (l) l.textContent = (label || '?').charAt(0); return d.innerHTML;
+}
+function targetInput(t, i) {
+  const [kind, ...rest] = t.do.split(':'); const arg = rest.join(':');
+  let el;
+  if (kind === 'shortcut' || kind === 'media' || kind === 'panel') {
+    el = document.createElement('select');
+    const map = kind === 'shortcut' ? SHORT : kind === 'panel' ? PANELS : MEDIA;
+    Object.entries(map).forEach(([k, v]) => { const o = new Option(v, k); el.add(o); });
+    el.value = arg in map ? arg : Object.keys(map)[0];
+    if (!(arg in map)) { t.do = kind + ':' + el.value; }
+    el.onchange = () => { t.do = kind + ':' + el.value; queueSave(); };
+  } else {
+    el = document.createElement('input'); el.type = 'text'; el.value = arg;
+    el.placeholder = { url: 'https://…', app: 'App name, e.g. Spotify', music: 'Song, artist or mood (empty = random)', say: 'e.g. what’s the time' }[kind] || '';
+    if (kind === 'app') el.setAttribute('list', 'appList');
+    el.oninput = () => { t.do = kind + ':' + el.value; queueSave(); };
+  }
+  return el;
+}
+function renderTiles() {
+  const box = $('tiles'); box.innerHTML = '';
+  if (!$('appList')) { const dl = document.createElement('datalist'); dl.id = 'appList'; S.options.apps.forEach(a => dl.appendChild(new Option(a))); document.body.appendChild(dl); }
+  S.deck.forEach((t, i) => {
+    const row = document.createElement('div'); row.className = 'trow';
+    row.innerHTML = '<span class="n">' + String(i + 1).padStart(2, '0') + '</span><button class="ib" title="Change icon"></button>' +
+      '<input type="text" maxlength="40" placeholder="Label">';
+    row.querySelector('.ib').innerHTML = iconCell(t.icon, t.label);
+    row.querySelector('.ib').onclick = () => openPicker(i);
+    const lab = row.querySelector('input'); lab.value = t.label;
+    lab.oninput = () => { t.label = lab.value; row.querySelector('.ib').innerHTML = iconCell(t.icon, t.label); queueSave(); };
+    const kind = document.createElement('select'); kind.className = 'kind';
+    Object.entries(KINDS).forEach(([k, v]) => kind.add(new Option(v, k)));
+    kind.value = t.do.split(':')[0];
+    kind.onchange = () => { t.do = kind.value + ':'; renderTiles(); queueSave(); };
+    row.appendChild(kind);
+    row.appendChild(targetInput(t, i));
+    const acts = document.createElement('div'); acts.className = 'acts';
+    const mk = (txt, title, fn, cls) => { const b = document.createElement('button'); b.className = 'mini ' + (cls || ''); b.textContent = txt; b.title = title; b.onclick = fn; acts.appendChild(b); };
+    mk('▶', 'Try it on the laptop now', async () => {
+      clearTimeout(saveT); await fetch(api('/api/save'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ settings: S.settings, ui: S.ui, deck: S.deck }) });
+      const r = await (await fetch(api('/api/test-tile'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ i }) })).json();
+      toast(r.message || 'Done');
+    });
+    mk('↑', 'Move up', () => { if (i > 0) { [S.deck[i - 1], S.deck[i]] = [S.deck[i], S.deck[i - 1]]; renderTiles(); queueSave(); } });
+    mk('↓', 'Move down', () => { if (i < S.deck.length - 1) { [S.deck[i + 1], S.deck[i]] = [S.deck[i], S.deck[i + 1]]; renderTiles(); queueSave(); } });
+    mk('✕', 'Remove', () => { S.deck.splice(i, 1); renderTiles(); queueSave(); }, 'danger');
+    row.appendChild(acts);
+    box.appendChild(row);
+  });
+  $('add').style.display = S.deck.length >= 12 ? 'none' : '';
+}
+$('add').onclick = () => { S.deck.push({ label: 'New button', icon: 'globe', do: 'url:https://' }); renderTiles(); queueSave();
+  const rows = document.querySelectorAll('.trow'); const last = rows[rows.length - 1]; last.scrollIntoView({ behavior: 'smooth', block: 'center' }); last.querySelector('input').select(); };
+
+/* ---------- icon picker ---------- */
+function fillPick(id, icons) {
+  const box = $(id); box.innerHTML = '';
+  icons.forEach(ic => { const b = document.createElement('button'); b.innerHTML = window.jarvisIcon(ic); b.title = ic;
+    b.onclick = () => { S.deck[pickFor].icon = ic; closePicker(); renderTiles(); queueSave(); }; box.appendChild(b); });
+  if (!icons.length) box.innerHTML = '<span class="mono" style="grid-column:1/-1">Nothing uploaded yet</span>';
+}
+function openPicker(i) {
+  pickFor = i;
+  fillPick('pickBrand', window.JARVIS_BRANDS); fillPick('pickGlyph', Object.keys(window.JARVIS_GLYPHS)); fillPick('pickCustom', S.options.custom_icons);
+  $('modal').classList.add('open');
+}
+function closePicker() { $('modal').classList.remove('open'); }
+$('closeModal').onclick = closePicker; $('modal').onclick = e => { if (e.target === $('modal')) closePicker(); };
+$('file').onchange = async () => {
+  const f = $('file').files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('file', f);
+  const r = await fetch(api('/api/upload-icon'), { method: 'POST', body: fd });
+  if (!r.ok) { toast(await r.text()); return; }
+  const { icon } = await r.json(); S.options.custom_icons.push(icon);
+  S.deck[pickFor].icon = icon; closePicker(); renderTiles(); queueSave(); $('file').value = '';
+};
+
+/* ---------- voice ---------- */
+function renderVoices() {
+  const sel = $('voiceSel'); sel.innerHTML = '';
+  S.options.voices.forEach(v => sel.add(new Option(v.replace('Neural', '').replace(/^en-(\w\w)-/, (m, c) => ({ GB: 'British · ', US: 'American · ', IN: 'Indian · ', AU: 'Australian · ' }[c] || c + ' · ')), v)));
+  sel.value = S.settings.voice;
+}
+$('hear').onclick = () => { new Audio(api('/api/voice-sample?voice=' + encodeURIComponent($('voiceSel').value))).play(); };
+
+/* ---------- status ---------- */
+async function renderStatus() {
+  try { const s = (await (await fetch(api('/api/state'))).json()).status;
+    $('status').innerHTML =
+      '<div><span>Tablet</span><span><span class="dot ' + (s.plugged ? 'on' : '') + '"></span>' + (s.plugged ? 'Plugged in' : 'Not plugged in') + '</span></div>' +
+      '<div><span>Jarvis screens open</span><span>' + s.screens + '</span></div>' +
+      '<div><span>Laptop address</span><span class="mono" style="text-transform:none">' + s.laptop_ip + ':' + s.port + '</span></div>' +
+      '<div><span>Studio</span><span class="mono" style="text-transform:none">localhost only</span></div>';
+  } catch (e) { $('status').innerHTML = '<div>Jarvis is not running.</div>'; }
+}
+setInterval(renderStatus, 5000);
+
+/* ---------- preview scaling, nav, studio theme ---------- */
+function scalePreview() { const w = $('frame').clientWidth; $('pv').style.transform = 'scale(' + (w / 1024) + ')'; }
+addEventListener('resize', scalePreview); new ResizeObserver(scalePreview).observe($('frame'));
+const links = [...document.querySelectorAll('nav a')];
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('main section').forEach(s => io.observe(s));
+let st; try { st = localStorage.getItem('studioTheme'); } catch (e) {}
+function studioTheme(v) { if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('#studioTheme button').forEach(b => b.classList.toggle('on', b.dataset.v === (v || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')))); }
+document.querySelectorAll('#studioTheme button').forEach(b => b.onclick = () => { try { localStorage.setItem('studioTheme', b.dataset.v); } catch (e) {} studioTheme(b.dataset.v); });
+studioTheme(st);
+load();
+</script>
+</body>
+</html>
