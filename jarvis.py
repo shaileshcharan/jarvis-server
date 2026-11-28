@@ -330,7 +330,9 @@ class Brain:
             name_line=f" The user's name is {name}." if name else "")
         history = await asyncio.to_thread(self.recent)
         try:
-            if CLOUD:
+            if CLOUD and os.environ.get("JARVIS_BRAIN", "groq") == "groq":
+                raw = await self._groq(sys_prompt, history, text)   # free brain (Groq)
+            elif CLOUD:
                 raw = await self._claude(sys_prompt, history, text)
             else:
                 msgs = [{"role": "system", "content": sys_prompt}] + history + [{"role": "user", "content": text}]
@@ -354,6 +356,22 @@ class Brain:
             return ("My thinking engine isn't responding just now." if CLOUD
                     else "My thinking engine isn't responding just now. Is Ollama running?"), []
         return say, steps
+
+    async def _groq(self, system: str, history: list[dict], text: str) -> str:
+        """Free cloud brain: Groq (same GROQ_API_KEY as speech)."""
+        msgs = [{"role": "system", "content": system}] + \
+               [m for m in history if m["role"] in ("user", "assistant")] + [{"role": "user", "content": text}]
+        async with aiohttp.ClientSession() as s:
+            async with s.post("https://api.groq.com/openai/v1/chat/completions",
+                              headers={"Authorization": "Bearer " + os.environ.get("GROQ_API_KEY", "")},
+                              json={"model": os.environ.get("GROQ_CHAT_MODEL", "llama-3.3-70b-versatile"),
+                                    "messages": msgs, "temperature": 0.6, "max_tokens": 600,
+                                    "response_format": {"type": "json_object"}},
+                              timeout=aiohttp.ClientTimeout(total=30)) as r:
+                data = await r.json()
+                if r.status != 200:
+                    raise RuntimeError(f"Groq brain error {r.status}: {str(data)[:200]}")
+        return data["choices"][0]["message"]["content"]
 
     async def _claude(self, system: str, history: list[dict], text: str) -> str:
         """Cloud brain: Claude via the official Anthropic SDK (key from the ANTHROPIC_API_KEY secret)."""
