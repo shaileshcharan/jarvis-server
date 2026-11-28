@@ -1153,7 +1153,31 @@ def _panel_of(t: dict) -> str:
 
 def ui_payload() -> dict:
     deck = [{"label": t.get("label", ""), "icon": t.get("icon", ""), "panel": _panel_of(t)} for t in CFG.get("deck", [])]
-    return {"ui": CFG["ui"], "deck": deck, "name": CFG.get("user_name", "").strip()}
+    name = str(CFG.get("user_name") or "").strip()
+    out = {"ui": CFG["ui"], "deck": deck, "name": "" if name.lower() in ("none", "null") else name}
+    if CLOUD:   # the tablet keeps a copy, so a server restart never loses your settings
+        out["sync"] = {k: CFG[k] for k in SYNC_KEYS if k in CFG}
+    return out
+
+
+RESTORED = False   # online: have this run's settings come back from the tablet or the laptop yet?
+
+
+async def restore_settings(saved, source: str) -> bool:
+    """Put back your settings after the online server restarted (its disk starts empty)."""
+    global RESTORED, WAKE
+    if RESTORED or not isinstance(saved, dict) or not saved.get("ui"):
+        return False
+    for k in SYNC_KEYS:
+        if k in saved and saved[k] is not None:
+            CFG[k] = saved[k]
+    CFG["ui"] = {**UI_DEFAULTS, **(CFG.get("ui") or {})}
+    WAKE = (CFG.get("wake_word") or "jarvis").strip().lower()
+    RESTORED = True
+    save_config()
+    await push_config()
+    log.info("Restored your settings from the %s", source)
+    return True
 
 
 async def push_config():
@@ -1226,6 +1250,8 @@ async def ws_handler(request):
             elif msg.type == web.WSMsgType.TEXT:
                 d = json.loads(msg.data)
                 if d.get("type") == "hello":
+                    if CLOUD:
+                        await restore_settings(d.get("cfg"), "tablet")
                     await s.send(type="hello", display=DISPLAY.get("size") or CFG.get("tablet_display"), **ui_payload())
                     if CLOUD:
                         await s.send(type="laptop", online=HELPER.online)
@@ -1453,19 +1479,8 @@ async def helper_ws(request):
                     fut.set_exception(RuntimeError(d["error"])) if d.get("error") else fut.set_result(d.get("result"))
             elif d.get("type") == "hello":
                 HELPER.apps = [str(a) for a in d.get("apps", [])][:2000]
-                saved = d.get("config") or {}
-                if isinstance(saved, dict) and saved:      # your settings, kept safe on the laptop
-                    for k in SYNC_KEYS:
-                        if k in saved:
-                            CFG[k] = saved[k]
-                    CFG["ui"] = {**UI_DEFAULTS, **CFG.get("ui", {})}
-                    global WAKE
-                    WAKE = (CFG.get("wake_word") or "jarvis").strip().lower()
-                    (HERE / "config.json").write_text(json.dumps(CFG, indent=2, ensure_ascii=False), encoding="utf-8")
-                    await push_config()
-                    log.info("Restored your settings from the laptop")
-                else:
-                    save_config()                          # first time: give the laptop a copy
+                if not await restore_settings(d.get("config"), "laptop"):
+                    save_config()                          # server already has them: refresh the laptop's copy
                 for s in list(SESSIONS):
                     await s.send(type="volume", value=d.get("volume", 50))
             elif d.get("type") == "media":
@@ -1544,10 +1559,13 @@ def _clean_tile(t: dict) -> dict | None:
 async def studio_save(request):
     _studio_local(request)
     body = await request.json()
-    global WAKE
+    global WAKE, RESTORED
+    RESTORED = True          # what you just saved wins over any older copy
     for k, typ in SETTINGS.items():
         if k in body.get("settings", {}):
             v = body["settings"][k]
+            if v is None or (typ is str and str(v).strip().lower() in ("none", "null")):
+                continue                     # an empty field never overwrites a real setting
             try:
                 CFG[k] = typ(v) if typ is not bool else bool(v)
             except (TypeError, ValueError):
