@@ -361,17 +361,34 @@ class Brain:
         """Free cloud brain: Groq (same GROQ_API_KEY as speech)."""
         msgs = [{"role": "system", "content": system}] + \
                [m for m in history if m["role"] in ("user", "assistant")] + [{"role": "user", "content": text}]
-        async with aiohttp.ClientSession() as s:
+        hdr = {"Authorization": "Bearer " + os.environ.get("GROQ_API_KEY", "")}
+        async with aiohttp.ClientSession(headers=hdr) as s:
+            if not getattr(self, "_groq_model", None):
+                self._groq_model = os.environ.get("GROQ_CHAT_MODEL") or await self._pick_groq_model(s)
+                log.info("Brain: Groq model %s", self._groq_model)
             async with s.post("https://api.groq.com/openai/v1/chat/completions",
-                              headers={"Authorization": "Bearer " + os.environ.get("GROQ_API_KEY", "")},
-                              json={"model": os.environ.get("GROQ_CHAT_MODEL", "llama-3.3-70b-versatile"),
-                                    "messages": msgs, "temperature": 0.6, "max_tokens": 600,
-                                    "response_format": {"type": "json_object"}},
+                              json={"model": self._groq_model, "messages": msgs, "temperature": 0.6,
+                                    "max_tokens": 600, "response_format": {"type": "json_object"}},
                               timeout=aiohttp.ClientTimeout(total=30)) as r:
                 data = await r.json()
                 if r.status != 200:
+                    self._groq_model = None          # model gone? pick again next time
                     raise RuntimeError(f"Groq brain error {r.status}: {str(data)[:200]}")
         return data["choices"][0]["message"]["content"]
+
+    @staticmethod
+    async def _pick_groq_model(s) -> str:
+        """Choose the best chat model Groq offers right now (model names change over time)."""
+        async with s.get("https://api.groq.com/openai/v1/models", timeout=aiohttp.ClientTimeout(total=15)) as r:
+            ids = [m["id"] for m in (await r.json()).get("data", []) if m.get("active", True)]
+        ids = [i for i in ids if not re.search(r"whisper|guard|tts|playai|distil|orpheus|prompt", i, re.I)]
+        for pref in ("gpt-oss-120b", "llama-4-maverick", "70b", "llama-4", "qwen", "kimi", "gpt-oss", "llama"):
+            hit = [i for i in ids if pref in i.lower()]
+            if hit:
+                return sorted(hit)[-1]
+        if not ids:
+            raise RuntimeError("Groq offered no chat models")
+        return ids[0]
 
     async def _claude(self, system: str, history: list[dict], text: str) -> str:
         """Cloud brain: Claude via the official Anthropic SDK (key from the ANTHROPIC_API_KEY secret)."""
