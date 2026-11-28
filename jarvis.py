@@ -260,7 +260,7 @@ friendly, a touch of dry humour, never robotic. Keep every reply SHORT (1-2 sent
 No markdown, no emojis, no lists. Don't call the user sir or madam; use their name if you know it.{name_line}
 Current local date and time: {now}.
 
-You remember the conversation from the last 12 hours (earlier messages below), so refer back to it naturally.
+You remember the conversation from the last 2 hours (earlier messages below), so refer back to it naturally.
 
 You can control the laptop, including multi-step tasks. Reply ONLY with JSON of this shape:
 {{"say": "<what you say aloud>", "steps": [{{"action": "<action>", "target": "<text>"}}, ...]}}
@@ -287,7 +287,7 @@ Examples:
 Never claim you did something unless a step does it."""
 
 MEMORY_FILE = HERE / "memory.jsonl"
-MEMORY_HOURS = 12
+MEMORY_HOURS = 2          # short memory: keeps the free AI fast and inside its limits
 
 
 class Brain:
@@ -302,7 +302,7 @@ class Brain:
         except OSError:
             pass
 
-    def recent(self, limit: int = 40) -> list[dict]:
+    def recent(self, limit: int = 6) -> list[dict]:
         cutoff, out = time.time() - MEMORY_HOURS * 3600, []
         try:
             lines = MEMORY_FILE.read_text(encoding="utf-8").splitlines()
@@ -316,11 +316,11 @@ class Brain:
                 continue
             if e.get("t", 0) >= cutoff:
                 kept.append(e)
-        if len(kept) < len(lines):  # forget anything older than 12 hours
+        if len(kept) < len(lines):  # forget anything older than 2 hours
             MEMORY_FILE.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in kept), encoding="utf-8")
         for e in kept[-limit:]:
             when = dt.datetime.fromtimestamp(e["t"]).strftime("%I:%M %p").lstrip("0")
-            out += [{"role": "user", "content": f"[{when}] {e['user']}"}, {"role": "assistant", "content": e["jarvis"]}]
+            out += [{"role": "user", "content": f"[{when}] {e['user'][:300]}"}, {"role": "assistant", "content": e["jarvis"][:300]}]
         return out
 
     async def think(self, text: str) -> tuple[str, list]:
@@ -331,7 +331,12 @@ class Brain:
         history = await asyncio.to_thread(self.recent)
         try:
             if CLOUD and os.environ.get("JARVIS_BRAIN", "groq") == "groq":
-                raw = await self._groq(sys_prompt, history, text)   # free brain (Groq)
+                try:
+                    raw = await self._groq(sys_prompt, history, text)   # free brain (Groq)
+                except Exception as e:                                 # too busy / too long: try once more, no memory
+                    log.info("Brain retry without memory: %s", e)
+                    await asyncio.sleep(1)
+                    raw = await self._groq(sys_prompt, [], text)
             elif CLOUD:
                 raw = await self._claude(sys_prompt, history, text)
             else:
