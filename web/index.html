@@ -1127,6 +1127,7 @@ async function startMic() {
   proc.onaudioprocess = e => {
     if (speaking || paused || asleep || !ws || ws.readyState !== 1) return;
     const inp = e.inputBuffer.getChannelData(0), n = Math.floor(inp.length / ratio), out = new Int16Array(n);
+    for (let i = 0; i < inp.length; i += 64) if (inp[i] > 1e-5 || inp[i] < -1e-5) { lastSound = Date.now(); break; }
     for (let i = 0; i < n; i++) { const s = inp[Math.floor(i * ratio)]; out[i] = s < -1 ? -32768 : s > 1 ? 32767 : s * 32767; }
     ws.send(out.buffer);
   };
@@ -1144,10 +1145,14 @@ async function keepAwake() {
     wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); micCheck(); } });
+let lastSound = Date.now();
 async function micCheck() {
   if (PREVIEW || asleep || !ctx) return;
   const track = stream && stream.getAudioTracks()[0];
-  if (!track || track.readyState === 'ended') { try { await startMic(); toast('Microphone reconnected'); } catch (e) {} }
+  /* a microphone that sends perfect silence is stuck (e.g. another tab grabbed it): restart it */
+  const stuck = !paused && !speaking && ctx.state === 'running' && Date.now() - lastSound > 10000;
+  if (stuck && track) { try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} }
+  if (!track || track.readyState === 'ended' || stuck) { lastSound = Date.now(); try { await startMic(); toast('Microphone reconnected'); } catch (e) {} }
   else if (!paused && ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
 }
 setInterval(micCheck, 4000);
