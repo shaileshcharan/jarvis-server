@@ -1057,8 +1057,11 @@ class Session:
 
     def done_speaking(self):
         self.speaking = False
-        self.awake_until = 0.0  # no open follow-up window: say "Jarvis" again (stops the TV triggering replies)
+        # conversation mode: after each reply, keep listening without "Jarvis" for a while (default 10 s)
+        self.awake_until = time.time() + float(CFG.get("follow_up_seconds", 10))
         self.buf.clear()
+        asyncio.ensure_future(self.send(type="state", value="awake"))
+        asyncio.ensure_future(self._standby_after(self.awake_until))
 
 
 # ----------------------------------------------------------------- Stream Deck tiles on the tablet
