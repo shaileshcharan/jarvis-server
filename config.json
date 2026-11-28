@@ -1,0 +1,79 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "use_online_voice": true,
+  "wake_word": "jarvis",
+  "awake_seconds": 3,
+  "default_music": " KALYANI (with Shreya Ghoshal) ARJN",
+  "deck": [
+    {
+      "label": "Chrome",
+      "icon": "chrome",
+      "do": "app:chrome"
+    },
+    {
+      "label": "YouTube",
+      "icon": "youtube",
+      "do": "url:https://www.youtube.com"
+    },
+    {
+      "label": "YouTube Music",
+      "icon": "youtubemusic",
+      "do": "panel:ytmusic"
+    },
+    {
+      "label": "WhatsApp",
+      "icon": "whatsapp",
+      "do": "app:whatsapp"
+    },
+    {
+      "label": "Claude",
+      "icon": "custom-5ad77815.webp",
+      "do": "url:https://claude.ai/new"
+    },
+    {
+      "label": "Instagram",
+      "icon": "instagram",
+      "do": "url:https://www.instagram.com"
+    },
+    {
+      "label": "Reelio",
+      "icon": "reelio",
+      "do": "url:https://www.reelio.agency/"
+    },
+    {
+      "label": "Desktop",
+      "icon": "desktop",
+      "do": "shortcut:desktop"
+    }
+  ],
+  "deck_version": 4,
+  "ui": {
+    "theme": "dark",
+    "accent": "#3d7bff",
+    "clock_color": "",
+    "clock_style": "round",
+    "clock_24h": false,
+    "brand": "",
+    "subtitle": "Shailesh's AI",
+    "show_greeting": true,
+    "greeting_text": "",
+    "show_voice": true,
+    "show_numbers": false,
+    "grain": true,
+    "deck_columns": 4,
+    "label_time": "Local time",
+    "label_voice": "Voice",
+    "label_deck": "APPS",
+    "font": "sora",
+    "mascot_on": true,
+    "mascot_name": "Bit",
+    "mascot_color": "#3d7bff",
+    "mascot_size": 115,
+    "brand_font": "bungee-spice"
+  },
+  "wifi_mode": true,
+  "tablet_display": [
+    1024,
+    600
+  ]
+}
