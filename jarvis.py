@@ -1461,11 +1461,11 @@ class HelperLink:
         finally:
             self.pending.pop(rid, None)
 
-    async def fire(self, op: str, **args):
+    async def fire(self, op_name: str, **args):
         """Fast one-way action (touchpad moves): no answer is waited for."""
         if self.online:
             try:
-                await self.ws.send_json({"type": "op", "id": 0, "op": op, "args": args})
+                await self.ws.send_json({"type": "op", "id": 0, "op": op_name, "args": args})
             except Exception:
                 pass
 
