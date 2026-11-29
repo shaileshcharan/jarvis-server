@@ -319,7 +319,9 @@ Examples:
 {{"action": "wait", "target": "2"}}, {{"action": "type_text", "target": "hello from jarvis"}}]}}
 "search lofi on youtube and play the first video" -> {{"say": "Playing it.", "steps": [{{"action": "youtube_video", "target": "lofi"}}]}}
 "ask claude to plan my day" -> {{"say": "Asking Claude.", "steps": [{{"action": "ask_claude", "target": "plan my day"}}]}}
-Never claim you did something unless a step does it."""
+Never claim you did something unless a step does it.
+Only add steps when the user clearly asked you to DO something and named it. If the words are unclear, garbled, \
+or just chat, use no steps and ask a short question instead. Never guess an app, website or shortcut."""
 
 MEMORY_FILE = HERE / "memory.jsonl"
 MEMORY_HOURS = 2          # short memory: keeps the free AI fast and inside its limits
@@ -829,6 +831,33 @@ async def run_steps(steps: list) -> str | None:
     return None
 
 
+DO_WORDS = r"\b(open|launch|start|run|play|put on|watch|show|go to|visit|search|look up|find|ask|type|write|press|close|quit|" \
+           r"exit|minimi[sz]e|maximi[sz]e|switch|pause|stop|resume|next|skip|previous|mute|volume|louder|quieter|" \
+           r"lock|refresh|reload|screenshot|send|message|tab|desktop|full ?screen|take me|bring up|pull up|load)\b"
+
+
+def grounded(step: dict, said: str) -> bool:
+    """Only act when you actually asked for it: the brain must not open apps on a misheard or chatty sentence."""
+    low = said.lower()
+    if not re.search(DO_WORDS, low):
+        return False                                  # no request to do anything at all -> just talk
+    a, tg = step["action"], step["target"].lower()
+    if a in ("wait", "press_enter", "media", "type_text"):
+        return True
+    if a == "shortcut":
+        key = tg.replace("_", " ")
+        return any(w in low for w in key.split()) or (tg == "desktop" and "home screen" in low)
+    words = [w for w in re.findall(r"[a-z0-9]+", tg) if len(w) > 2 and w not in ("www", "com", "https", "http", "the", "and")]
+    if not words:
+        return True
+    said_words = re.findall(r"[a-z0-9]+", low)
+    for w in words:                                   # the thing it wants to open must be something you said
+        if w in low or difflib.get_close_matches(w, said_words, n=1, cutoff=0.8):
+            return True
+    return a in ("play_music", "youtube_video", "youtube_search", "ask_claude", "ask_chatgpt", "search_web") and \
+        re.search(r"\b(play|watch|search|look up|find|ask)\b", low) is not None
+
+
 async def handle_command(text: str) -> str:
     try:
         reply = await _handle(text)
@@ -921,6 +950,12 @@ async def _handle(text: str) -> str:
         return f"Playing {arg}." if await play_music(arg) else f"I've opened YouTube results for {arg}."
     say, steps = await BRAIN.think(text)
     steps = [s for s in steps if s["action"] not in ("", "none")]
+    kept = [s for s in steps if grounded(s, text)]
+    if len(kept) < len(steps):
+        log.info("(dropped actions you didn't ask for: %s)", [s for s in steps if s not in kept])
+        if not kept:
+            return "Sorry, I didn't quite get that. What should I do?" if steps else say
+    steps = kept
     if not steps and re.search(r"\b(opening|opened|displaying|closing|closed|switching|showing|typing|typed)\b", say.lower()):
         return "I can't do that one yet, sorry."  # never pretend an action happened
     failed = await run_steps(steps)
@@ -1121,6 +1156,13 @@ DEFAULT_DECK = [
     {"label": "Desktop", "icon": "desktop", "do": "shortcut:desktop"},
     MUSIC_TILE,
 ]
+EXTRA_TILES = [
+    {"label": "Gmail", "icon": "gmail", "do": "url:https://mail.google.com/mail/u/0/#inbox"},
+    {"label": "Drive", "icon": "googledrive", "do": "url:https://drive.google.com/drive/my-drive"},
+    {"label": "Outlook", "icon": "outlook", "do": "url:https://outlook.live.com/mail/0/"},
+    {"label": "MP3 Convert", "icon": "ytmp3", "do": "url:https://ytmp3.gl/"},
+    {"label": "myCamu", "icon": "camu", "do": "url:https://student.camu.in/v2/?id=660d0537891a441e413e9da7"},
+]
 UI_DEFAULTS = {
     "theme": "dark",            # dark | light | auto (light in the day, dark at night)
     "skin": "editorial",        # whole-interface style: editorial | glass | aurora | paper | midnight | bold
@@ -1165,7 +1207,7 @@ def save_config():
 
 
 SYNC_KEYS = ("ui", "deck", "deck_version", "user_name", "wake_word", "voice", "use_online_voice", "awake_seconds",
-             "default_music", "wifi_mode", "tablet_display", "wake_listen_seconds")
+             "default_music", "wifi_mode", "tablet_display", "wake_listen_seconds", "agency")
 
 
 CFG["ui"] = {**UI_DEFAULTS, **CFG.get("ui", {})}
@@ -1180,7 +1222,7 @@ if CFG.get("deck_version", 0) < 3:
         deck.insert(pos, dict(YT_MUSIC_TILE))
     if not any(t.get("do", "").startswith("music:") for t in deck):
         deck.append(dict(MUSIC_TILE))
-    CFG["deck"] = deck[:12]
+    CFG["deck"] = deck[:16]
     if len(deck) == 8 and CFG["ui"].get("deck_columns") == 3:
         CFG["ui"]["deck_columns"] = 4  # 8 buttons sit neatly as 2 rows of 4
     CFG["deck_version"] = 3
@@ -1192,6 +1234,17 @@ if CFG.get("deck_version", 0) < 4:
     if CFG.get("awake_seconds", 10) == 10:
         CFG["awake_seconds"] = 3
     CFG["deck_version"] = 4
+def upgrade_deck():
+    """v5: a second page of apps (swipe up on the apps): Gmail, Drive, Outlook, MP3 converter, myCamu."""
+    if CFG.get("deck_version", 0) < 5:
+        have = {t.get("label", "").lower() for t in CFG.get("deck", [])}
+        for extra in EXTRA_TILES:
+            if extra["label"].lower() not in have and len(CFG["deck"]) < 16:
+                CFG["deck"].append(dict(extra))
+        CFG["deck_version"] = 5
+
+
+upgrade_deck()
 CFG.setdefault("wifi_mode", True)  # keep working over the same Wi-Fi after unplugging
 save_config()
 
@@ -1228,6 +1281,7 @@ async def restore_settings(saved, source: str) -> bool:
         if k in saved and saved[k] is not None:
             CFG[k] = saved[k]
     CFG["ui"] = {**UI_DEFAULTS, **(CFG.get("ui") or {})}
+    upgrade_deck()                                  # an older saved copy still gets the newer apps
     WAKE = (CFG.get("wake_word") or "jarvis").strip().lower()
     RESTORED = True
     save_config()
@@ -1253,8 +1307,13 @@ def tile_tab_words(t: dict) -> str | None:
         return ""                                   # the Chrome button: every tab
     if kind == "url" and arg:
         host = urllib.parse.urlparse(arg if "://" in arg else "https://" + arg).hostname or ""
-        core = re.sub(r"^(www|m|web|music)\.", "", host).split(".")[0]
-        words = {core, t.get("label", "").split()[0].lower() if t.get("label") else ""}
+        skip = {"www", "m", "web", "com", "in", "co", "org", "net", "gl", "io", "app", "agency", "live", "student", "drive", "mail", "google", "my"}
+        words = {p for p in host.split(".") if p not in skip}
+        words |= {w.lower() for w in re.findall(r"[A-Za-z0-9]+", t.get("label", ""))}
+        if "mail.google" in host:
+            words |= {"gmail", "inbox"}
+        if "drive.google" in host:
+            words |= {"drive"}
         if "music.youtube" in host:
             words = {"youtube music"}
         return " ".join(w for w in words if len(w) > 2)
@@ -1352,6 +1411,7 @@ async def ws_handler(request):
                     await s.send(type="volume", value=await volume_get())
                     if MEDIA_NOW:
                         await s.send(type="media", **MEDIA_NOW)
+                    await s.send(type="agency", **agency_payload())
                 elif d.get("type") in ("music_home", "music_search"):
                     async def _music(d=d, sess=s):
                         try:
@@ -1389,6 +1449,11 @@ async def ws_handler(request):
                     CFG["ui"][d["key"]] = d["value"]  # theme button / long-press clock styles on the tablet
                     save_config()
                     await push_config()
+                elif d.get("type") == "agency_bump" and d.get("field") in ("leads", "messages", "followers", "projects"):
+                    a = agency(); f = d["field"]
+                    a[f] = max(0, int(a.get(f, 0)) + (1 if int(d.get("delta", 1)) > 0 else -1))
+                    a["updated"] = time.time(); CFG["agency"] = a; save_config()
+                    await push_agency()
                 elif d.get("type") == "tile_close" and CLOUD:
                     asyncio.create_task(tile_tabs(int(d.get("i", -1)), s))
                 elif d.get("type") == "tabs_close" and CLOUD and isinstance(d.get("titles"), list):
@@ -1721,7 +1786,7 @@ async def studio_save(request):
             ui["clock_style"] = "dot"
         CFG["ui"] = ui
     if isinstance(body.get("deck"), list):
-        CFG["deck"] = [t for t in (_clean_tile(x) for x in body["deck"][:12]) if t]
+        CFG["deck"] = [t for t in (_clean_tile(x) for x in body["deck"][:16]) if t]
     save_config()
     await push_config()
     return web.json_response({"ok": True})
@@ -1959,8 +2024,99 @@ async def warm_up_brain():
     log.info("AI brain not reachable: is Ollama running?")
 
 
+# ----------------------------------------------------------------- Reelio agency stats (3-finger swipe right)
+AGENCY_DEFAULTS = {
+    "name": "Reelio", "site": "reelio.agency", "instagram": "reelio.agency",
+    "followers": 0, "followers_goal": 10000, "followers_week": 0,     # Instagram (typed in Studio)
+    "messages": 0, "messages_unread": 0,                              # DMs / enquiries
+    "leads": 0, "pipeline": {"new": 0, "talking": 0, "proposal": 0, "won": 0},
+    "projects": 0, "revenue": "", "lead_list": [],                    # [{"name","from","stage","note"}]
+    "visits": {},                                                     # {"2026-11-29": 12, ...} counted live
+    "updated": 0,
+}
+
+
+def agency() -> dict:
+    a = {**AGENCY_DEFAULTS, **(CFG.get("agency") or {})}
+    a["pipeline"] = {**AGENCY_DEFAULTS["pipeline"], **(a.get("pipeline") or {})}
+    return a
+
+
+def agency_payload() -> dict:
+    a = agency()
+    today = dt.date.today()
+    days = [(today - dt.timedelta(days=i)).isoformat() for i in range(13, -1, -1)]
+    series = [int(a["visits"].get(d, 0)) for d in days]
+    return {**{k: v for k, v in a.items() if k != "visits"}, "visits_days": days, "visits_series": series,
+            "visits_today": series[-1], "visits_week": sum(series[-7:]), "visits_prev_week": sum(series[:7])}
+
+
+async def push_agency():
+    for s in list(SESSIONS):
+        try:
+            await s.send(type="agency", **agency_payload())
+        except Exception:
+            pass
+
+
+_GIF = base64.b64decode("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")
+_SEEN: dict[str, float] = {}
+
+
+async def agency_hit(request):
+    """Tiny visit counter for reelio.agency: <img src=".../hit.gif" width=1 height=1> on the site counts a visit."""
+    ip = request.headers.get("X-Forwarded-For", request.remote or "").split(",")[0].strip()
+    if time.time() - _SEEN.get(ip, 0) > 1800:            # one visit per person per 30 minutes
+        _SEEN[ip] = time.time()
+        a = agency()
+        day = dt.date.today().isoformat()
+        a["visits"] = {d: n for d, n in a["visits"].items() if d >= (dt.date.today() - dt.timedelta(days=40)).isoformat()}
+        a["visits"][day] = int(a["visits"].get(day, 0)) + 1
+        CFG["agency"] = a
+        save_config()
+        asyncio.create_task(push_agency())
+    return web.Response(body=_GIF, content_type="image/gif", headers={"Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"})
+
+
+async def agency_get(request):
+    _studio_local(request)
+    return web.json_response(agency_payload())
+
+
+async def agency_save(request):
+    """Studio (or anything with your key) updates the agency numbers."""
+    _studio_local(request)
+    body = await request.json()
+    a = agency()
+    for k in ("followers", "followers_goal", "followers_week", "messages", "messages_unread", "leads", "projects"):
+        if k in body:
+            try:
+                a[k] = max(0, int(body[k]))
+            except (TypeError, ValueError):
+                pass
+    for k in ("name", "site", "instagram", "revenue"):
+        if k in body:
+            a[k] = str(body[k])[:60]
+    if isinstance(body.get("pipeline"), dict):
+        for k in a["pipeline"]:
+            try:
+                a["pipeline"][k] = max(0, int(body["pipeline"].get(k, a["pipeline"][k])))
+            except (TypeError, ValueError):
+                pass
+    if isinstance(body.get("lead_list"), list):
+        a["lead_list"] = [{f: str(x.get(f, ""))[:60] for f in ("name", "from", "stage", "note")}
+                          for x in body["lead_list"][:30] if isinstance(x, dict) and x.get("name")]
+    a["updated"] = time.time()
+    CFG["agency"] = a
+    save_config()
+    await push_agency()
+    return web.json_response({"ok": True})
+
+
 def studio_routes(app: web.Application):
     app.router.add_get("/pws", studio_ws)
+    app.router.add_get("/api/agency", agency_get)
+    app.router.add_post("/api/agency", agency_save)
     app.router.add_get("/api/state", studio_state)
     app.router.add_post("/api/save", studio_save)
     app.router.add_post("/api/upload-icon", studio_upload)
@@ -1985,6 +2141,7 @@ async def main_cloud():
     app = web.Application(client_max_size=3 * 1024 * 1024)
     app.router.add_get("/", index)
     app.router.add_get("/health", health)
+    app.router.add_get("/hit.gif", agency_hit)
     app.router.add_get("/ws", ws_handler)
     app.router.add_get("/ping", ping)
     app.router.add_get("/helper", helper_ws)
