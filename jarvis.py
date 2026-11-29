@@ -501,7 +501,9 @@ async def play_liked(shuffle: bool = False):
 
 async def play_ytm(kind: str, item_id: str):
     """Play on YouTube Music in your own Chrome (your account), followed by a radio of similar songs."""
-    await asyncio.to_thread(media_ctl, "pause_all")
+    await asyncio.to_thread(media_ctl, "pause_all")      # stop the old song first…
+    await asyncio.sleep(0.6)
+    await asyncio.to_thread(media_ctl, "pause_all")      # …and once more, in case Chrome switched tabs
     if kind == "list":
         url = f"https://music.youtube.com/watch?list={urllib.parse.quote(item_id)}"
     else:
@@ -1026,6 +1028,9 @@ class Session:
             if not m and not awake:
                 log.info("(ignored, not addressed to Jarvis) %s", text)
                 return
+            if not m and awake and (len(re.findall(r"[a-zA-Z']+", text)) < 2 or secs < 0.6):
+                log.info("(ignored in follow-up: too short / likely noise) %s", text)   # stops stray noise acting
+                return
             # Only sentences that START with the wake word count ("Jarvis, open Chrome"), so TV and chatter are ignored.
             command = m.group(3).strip(" .,!?") if m else text.strip()
             log.info("YOU: %s", text)
@@ -1079,6 +1084,7 @@ DEFAULT_DECK = [
 ]
 UI_DEFAULTS = {
     "theme": "dark",            # dark | light | auto (light in the day, dark at night)
+    "skin": "editorial",        # whole-interface style: editorial | glass | neon | soft | terminal
     "accent": "#ff2a00",
     "clock_color": "",          # empty = same as the text colour
     "clock_style": "dot",       # dot | thin | serif
@@ -1103,7 +1109,11 @@ def tablet_settable(key, value) -> bool:
     hexc = isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value) is not None
     return ((key == "theme" and value in ("dark", "light", "auto")) or (key == "clock_style" and value in CLOCK_STYLES)
             or (key == "brand_font" and value in BRAND_FONTS) or (key == "accent" and hexc)
-            or (key == "mascot_color" and (hexc or value == "")))
+            or (key == "mascot_color" and (hexc or value == ""))
+            or (key == "skin" and value in SKINS))
+
+
+SKINS = ("editorial", "glass", "neon", "soft", "terminal")   # whole-interface styles (colour box → Interface)
 
 
 def save_config():
@@ -1304,6 +1314,11 @@ async def ws_handler(request):
                     CFG["ui"][d["key"]] = d["value"]  # theme button / long-press clock styles on the tablet
                     save_config()
                     await push_config()
+                elif d.get("type") == "mouse" and CLOUD:      # the touchpad screen
+                    act = str(d.get("op", ""))
+                    if act in ("move", "click", "scroll", "down", "up"):
+                        await HELPER.fire("mouse", op=act, dx=float(d.get("dx", 0)), dy=float(d.get("dy", 0)),
+                                          button=str(d.get("button", "left")))
                 elif d.get("type") == "text" and d.get("text", "").strip():
                     asyncio.create_task(s.typed(d["text"].strip()))
     finally:
@@ -1445,6 +1460,14 @@ class HelperLink:
             return await asyncio.wait_for(fut, 30)
         finally:
             self.pending.pop(rid, None)
+
+    async def fire(self, op: str, **args):
+        """Fast one-way action (touchpad moves): no answer is waited for."""
+        if self.online:
+            try:
+                await self.ws.send_json({"type": "op", "id": 0, "op": op, "args": args})
+            except Exception:
+                pass
 
 
 HELPER = HelperLink()
@@ -1591,6 +1614,8 @@ async def studio_save(request):
                 ui[k] = (bool(v) if isinstance(default, bool) else int(v) if isinstance(default, int)
                          else str(v)[:60])
         ui["deck_columns"] = max(2, min(4, ui["deck_columns"]))
+        if ui.get("skin") not in SKINS:
+            ui["skin"] = "editorial"
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", ui["accent"]):
             ui["accent"] = UI_DEFAULTS["accent"]
         for k in ("clock_color", "mascot_color"):
