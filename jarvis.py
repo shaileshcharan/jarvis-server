@@ -872,8 +872,12 @@ async def _handle(text: str) -> str:
     if m and (m.group(2) or m.group(4)):
         service = (m.group(1) or m.group(3)).lower().replace(" ", "")
         prompt = (m.group(2) or m.group(4)).strip()
+        name = 'ChatGPT' if service == 'chatgpt' else 'Claude'
+        if re.fullmatch(r"(for me|please|now|for me please|up|it|on (my )?laptop|on chrome|in chrome)?[.!?]*", prompt, flags=re.I):
+            await asyncio.to_thread(open_url, "https://chatgpt.com/" if service == "chatgpt" else "https://claude.ai/new")
+            return f"Opening {name}."                # "open ChatGPT for me" just opens it
         await asyncio.to_thread(open_url, ai_chat_url(service, prompt))
-        return f"Asking {'ChatGPT' if service == 'chatgpt' else 'Claude'}: {prompt}"
+        return f"Asking {name}: {prompt}"
 
     # "type X" (into the active window), "press enter"
     m = re.fullmatch(r"type\s+(.+?)(\s+and (?:press enter|send it|hit enter))?", raw, flags=re.I)
