@@ -513,35 +513,73 @@ html.skin-glass .sq { border-radius: 50%; background: rgba(255,255,255,.07); }
 html.skin-glass[data-theme="light"] { --bg: #e9eefb; --panel: rgba(255,255,255,.7); --ink: #141826; }
 html.skin-glass[data-theme="light"] body { background: radial-gradient(120% 90% at 10% 0%, #cfdcff 0%, transparent 55%), radial-gradient(90% 80% at 100% 100%, #f3d6ff 0%, transparent 60%), #e9eefb; }
 html.skin-glass[data-theme="light"] .card, html.skin-glass[data-theme="light"] .tile { background: linear-gradient(160deg, rgba(255,255,255,.95), rgba(255,255,255,.6)); }
-/* Neon: pure black, glowing accent outlines */
-html.skin-neon { --bg: #000; --panel: #050505; --panel-2: #0a0a0a; --line: rgba(255,255,255,.06); }
-html.skin-neon .card, html.skin-neon .tile, html.skin-neon .vol { border: 1px solid var(--accent); box-shadow: 0 0 0 1px var(--glow) inset, 0 0 14px var(--glow); border-radius: 6px; }
-html.skin-neon .hm { text-shadow: 0 0 18px var(--glow); }
-html.skin-neon .tile .name, html.skin-neon .greet { color: var(--accent); }
-html.skin-neon .top { border-bottom-color: var(--accent); }
-/* Soft: calm, pastel, very round and roomy */
-html.skin-soft { --bg: #f4efe9; --panel: #fffaf4; --panel-2: #fbf3ea; --ink: #3a2f2a; --mute: #8f8078; --faint: #cdbfb4; --line: rgba(58,47,42,.06); --line-2: rgba(58,47,42,.12); }
-html.skin-soft[data-theme="dark"] { --bg: #1f1b22; --panel: #2a2530; --panel-2: #312b38; --ink: #f3e9ef; --mute: #a998a6; --line: rgba(255,255,255,.06); --line-2: rgba(255,255,255,.12); }
-html.skin-soft .card, html.skin-soft .tile, html.skin-soft .vol, html.skin-soft .vb { border-radius: 28px; border-color: transparent; box-shadow: 0 2px 4px rgba(0,0,0,.05), 0 10px 26px rgba(0,0,0,.08); }
-html.skin-soft .sq { border-radius: 50%; }
-html.skin-soft .tile .logo { border-radius: 50%; }
-/* Terminal: green-on-black hacker console */
-html.skin-terminal { --bg: #020a04; --panel: #031207; --panel-2: #041a0a; --ink: #39ff7a; --mute: #1fae4f; --faint: #11612b; --line: rgba(57,255,122,.14); --line-2: rgba(57,255,122,.28); --clock: #39ff7a; --sans: var(--mono); }
-html.skin-terminal .card, html.skin-terminal .tile, html.skin-terminal .vol, html.skin-terminal .vb, html.skin-terminal .sq { border-radius: 0; border-style: dashed; }
-html.skin-terminal .hm { font-family: Silkscreen, var(--mono); }
-html.skin-terminal .tile .logo { filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(4); }
-.cm-skin { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px !important; }
+/* Aurora: deep night sky with soft green-violet light, rounded cards */
+html.skin-aurora { --bg: #070b14; --panel: rgba(255,255,255,.05); --panel-2: rgba(255,255,255,.08); --line: rgba(255,255,255,.09); --line-2: rgba(255,255,255,.16);
+  --bgimg: radial-gradient(70% 60% at 15% 10%, rgba(46,230,170,.22), transparent 60%), radial-gradient(60% 70% at 85% 30%, rgba(124,92,255,.28), transparent 60%), radial-gradient(80% 60% at 50% 110%, rgba(0,160,255,.18), transparent 60%); }
+html.skin-aurora[data-theme="light"] { --bg: #eef3f7; --panel: rgba(255,255,255,.75); --ink: #10161f;
+  --bgimg: radial-gradient(70% 60% at 15% 10%, rgba(46,230,170,.30), transparent 60%), radial-gradient(60% 70% at 85% 30%, rgba(124,92,255,.25), transparent 60%); }
+html.skin-aurora .card, html.skin-aurora .tile, html.skin-aurora .vol, html.skin-aurora .vb { border-radius: 24px; border-color: rgba(255,255,255,.14); }
+html.skin-aurora .hm { background: linear-gradient(100deg, #5ef2c2, var(--accent) 60%, #9d8bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Paper: warm newspaper — cream page, ink-black serif headings, hairline rules */
+html.skin-paper { --bg: #f3ecdf; --panel: #f8f3e9; --panel-2: #efe6d6; --ink: #1d1a16; --mute: #6f665a; --faint: #b8ad9c; --line: rgba(29,26,22,.14); --line-2: rgba(29,26,22,.28); --clock: #1d1a16; }
+html.skin-paper[data-theme="dark"] { --bg: #1a1814; --panel: #211e19; --panel-2: #29251f; --ink: #efe6d6; --mute: #a39883; --line: rgba(239,230,214,.12); --line-2: rgba(239,230,214,.24); --clock: #efe6d6; }
+html.skin-paper .card, html.skin-paper .tile, html.skin-paper .vol, html.skin-paper .vb, html.skin-paper .sq { border-radius: 4px; box-shadow: none; border-color: var(--line-2); }
+html.skin-paper .hm, html.skin-paper .greet { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -1px; }
+html.skin-paper .top { border-bottom: 2px solid var(--ink); }
+/* Midnight: deep navy, electric-blue highlights, pill shapes */
+html.skin-midnight { --bg: #060a1a; --panel: #0c1330; --panel-2: #111a3d; --ink: #e8edff; --mute: #8b96c4; --faint: #3b4675; --line: rgba(140,160,255,.12); --line-2: rgba(140,160,255,.24);
+  --bgimg: linear-gradient(180deg, #0b1440 0%, #060a1a 70%); }
+html.skin-midnight[data-theme="light"] { --bg: #eaf0ff; --panel: #ffffff; --panel-2: #f3f6ff; --ink: #0d1640; --mute: #5b6797; --bgimg: linear-gradient(180deg, #dfe8ff, #eaf0ff 70%); }
+html.skin-midnight .card, html.skin-midnight .tile { border-radius: 26px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+html.skin-midnight .vol, html.skin-midnight .vb, html.skin-midnight .sq { border-radius: 999px; }
+/* Bold: brutalist — thick black outlines, hard offset shadows, flat colour */
+html.skin-bold { --bg: #fffdf5; --panel: #ffffff; --panel-2: #fff6d6; --ink: #0d0d0d; --mute: #3f3f3f; --faint: #9a9a9a; --line: #0d0d0d; --line-2: #0d0d0d; --clock: #0d0d0d; }
+html.skin-bold[data-theme="dark"] { --bg: #151515; --panel: #1f1f1f; --panel-2: #2a2a2a; --ink: #fafafa; --mute: #cfcfcf; --line: #fafafa; --line-2: #fafafa; --clock: #fafafa; }
+html.skin-bold .card, html.skin-bold .tile, html.skin-bold .vol, html.skin-bold .vb, html.skin-bold .sq { border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink); }
+html.skin-bold .tile:active, html.skin-bold .sq:active { box-shadow: 1px 1px 0 var(--ink); transform: translate(3px, 3px); }
+html.skin-bold .tile .logo { background: var(--accent); border-radius: 10px; }
+html.skin-bold .greet { font-weight: 700; }
+html[class*="skin-"] body { background: var(--bgimg, none), var(--bg); background-color: var(--bg); }
+html.skin-glass { --bgimg: radial-gradient(120% 90% at 10% 0%, #1d2a55 0%, transparent 55%), radial-gradient(90% 80% at 100% 100%, #3b1d55 0%, transparent 60%); }
+html.skin-glass[data-theme="light"] { --bgimg: radial-gradient(120% 90% at 10% 0%, #cfdcff 0%, transparent 55%), radial-gradient(90% 80% at 100% 100%, #f3d6ff 0%, transparent 60%); }
+/* the touchpad follows the chosen interface */
+html[class*="skin-"] .pad { background: var(--bgimg, none), var(--bg); background-color: var(--bg); }.cm-skin { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px !important; }
 .skin-ic { width: 56px; height: 36px; border-radius: 8px; border: 1px solid var(--line-2); display: block; }
 .skin-ic.s-editorial { background: linear-gradient(90deg, #0a0a0a 50%, #ff2a00 50% 56%, #121212 56%); border-radius: 6px; }
 .skin-ic.s-glass { background: radial-gradient(at 20% 10%, #3d5bd8, transparent 60%), radial-gradient(at 90% 90%, #9b4ad8, transparent 60%), #0b1020; border-radius: 14px; }
-.skin-ic.s-neon { background: #000; box-shadow: 0 0 0 2px var(--accent) inset, 0 0 10px var(--glow); }
-.skin-ic.s-soft { background: #fbf3ea; border-radius: 18px; box-shadow: 0 4px 10px rgba(0,0,0,.12); }
-.skin-ic.s-terminal { background: repeating-linear-gradient(0deg, #031207 0 4px, #062a12 4px 5px); border: 1px dashed #39ff7a; border-radius: 0; }
-
+.skin-ic.s-aurora { background: radial-gradient(at 15% 10%, #2ee6aa, transparent 60%), radial-gradient(at 85% 40%, #7c5cff, transparent 60%), #070b14; border-radius: 12px; }
+.skin-ic.s-paper { background: linear-gradient(#1d1a16 0 3px, #f3ecdf 3px); border-radius: 3px; }
+.skin-ic.s-midnight { background: linear-gradient(180deg, #1b2a7a, #060a1a); border-radius: 14px; box-shadow: inset 0 0 0 2px #3d7bff; }
+.skin-ic.s-bold { background: #ffd400; border: 2.5px solid #0d0d0d; border-radius: 8px; box-shadow: 3px 3px 0 #0d0d0d; }
+/* × on app buttons: closes the Chrome tabs that button opened */
+.tile .tx { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--bg);
+  color: var(--mute); display: flex; align-items: center; justify-content: center; padding: 0; z-index: 2; }
+.tile .tx svg { width: 13px; height: 13px; }
+.tile .tx:active { color: #fff; background: #e5484d; border-color: #e5484d; transform: scale(.9); }
+/* tab picker */
+.cm-opt.tab-opt { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; }
+.tab-opt .tick { width: 20px; height: 20px; flex: none; border-radius: 6px; border: 1.5px solid var(--line-2); }
+.tab-opt.on .tick { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--bg); }
+.tab-opt .tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--ink); }
+.tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.tab-go { height: 46px; border-radius: 14px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font: 500 14px var(--sans); }
+.tab-go.ghost { background: transparent; color: var(--ink); border-color: var(--line-2); }
 /* ======================= touchpad screen ======================= */
 .pad { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; padding: 12px 16px 16px; gap: 12px;
-  transform: translateY(100%); transition: transform .35s var(--ease); }
+  transform: translateX(100%); transition: transform .38s var(--ease); }
 .pad.open { transform: none; }
+.pad .typebtn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--line-2);
+  background: var(--panel); color: var(--ink); font: 500 14px var(--sans); margin-left: auto; }
+.pad .typebtn svg, .pad .home svg { width: 18px; height: 18px; }
+.pad .typebtn.on { border-color: var(--accent); background: var(--hit); }
+.pad .phead .home { margin-left: 0; }
+.typer { display: none; gap: 8px; align-items: center; }
+.pad.typing .typer { display: flex; }
+.typer input { flex: 1; min-width: 0; height: 46px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--panel); color: var(--ink);
+  padding: 0 14px; font: 400 16px var(--sans); outline: none; }
+.typer input:focus { border-color: var(--accent); }
+.typer button { height: 46px; min-width: 52px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--panel); color: var(--ink); font: 500 13px var(--sans); }
+.typer button.send { background: var(--accent); border-color: var(--accent); color: #fff; }
 .pad .phead { display: flex; align-items: center; gap: 10px; }
 .pad .phead b { font-weight: 500; }
 .pad .home { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 20px;
@@ -671,8 +709,12 @@ html.skin-terminal .tile .logo { filter: grayscale(1) sepia(1) hue-rotate(70deg)
   <div class="phead">
     <span class="mark"></span><b>Touchpad</b><span class="mono">controls the laptop cursor</span>
     <div class="sens mono" style="margin-left:18px;min-width:180px">Speed <input type="range" id="padSpeed" min="1" max="6" step=".5" value="2.5"></div>
+    <button class="typebtn" id="padType" aria-label="Type on the laptop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></svg>Type</button>
     <button class="home" id="padHome" aria-label="Back to Jarvis home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>Home</button>
   </div>
+  <form class="typer" id="typer" autocomplete="off"><input id="typeIn" placeholder="Type here — it appears on the laptop" enterkeyhint="send">
+    <button type="button" data-k="backspace" aria-label="Backspace">⌫</button><button type="button" data-k="tab">Tab</button><button type="button" data-k="esc">Esc</button>
+    <button type="submit" class="send">Send ↵</button></form>
   <div class="surface" id="surface"><span class="dotp" id="padDot"></span>
     <div class="hint mono">1 finger: move · tap: click · 2 fingers: scroll · 2-finger tap: right-click · hold Left to drag</div></div>
   <div class="pbtns"><button id="padL">Left</button><button id="padR">Right</button></div>
@@ -701,6 +743,13 @@ function renderDeck(deck) {
     el.innerHTML = '<span class="mono num">' + String(i + 1).padStart(2, '0') + '</span><div class="logo">' +
       window.jarvisIcon(t.icon) + '</div><span class="name"></span>';
     el.querySelector('.name').textContent = t.label;
+    if (t.closable) {   /* × : close the Chrome tab(s) this button opened */
+      const x = document.createElement('button'); x.className = 'tx'; x.setAttribute('aria-label', 'Close ' + t.label + ' tabs');
+      x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+      x.addEventListener('pointerdown', e => e.stopPropagation());
+      x.addEventListener('click', e => { e.stopPropagation(); if (Date.now() < tilesReadyAt) return; poke(); toast('Looking for ' + t.label + ' tabs…'); send({ type: 'tile_close', i }); });
+      el.appendChild(x);
+    }
     const letter = el.querySelector('.letter'); if (letter) letter.textContent = (t.label || '?').charAt(0);
     /* only a real, deliberate tap on this tile launches it (no stray taps when the page opens or a finger slides) */
     el.addEventListener('pointerdown', e => { el._pd = { t: Date.now(), x: e.clientX, y: e.clientY }; });
@@ -749,7 +798,7 @@ function applyUI(ui) {
   setFont(UI.font || 'geist');
   if (typeof applyBrandFont === 'function') applyBrandFont();
   [...root.classList].filter(c => c.startsWith('skin-')).forEach(c => root.classList.remove(c));
-  if (UI.skin && UI.skin !== 'editorial') root.classList.add('skin-' + UI.skin);
+  if (UI.skin && UI.skin !== 'editorial' && SKINS.some(s => s[0] === UI.skin)) root.classList.add('skin-' + UI.skin);
   root.classList.toggle('nograin', UI.grain === false);
   root.classList.toggle('no-greet', UI.show_greeting === false);
   root.classList.toggle('no-voice', UI.show_voice === false);
@@ -812,6 +861,26 @@ function openPicker(title, items, cols) {
   $('cmenu').classList.add('open');
 }
 function closePicker() { $('cmenu').classList.remove('open'); }
+/* several tabs open for one button: tick the ones to close */
+function showTabs(m) {
+  $('cmTitle').textContent = m.label + ' · ' + m.titles.length + ' tabs open';
+  const g = $('cmGrid'); g.innerHTML = ''; g.style.gridTemplateColumns = '1fr';
+  const picked = new Set();
+  m.titles.forEach(title => {
+    const b = document.createElement('button'); b.className = 'cm-opt tab-opt';
+    b.innerHTML = '<span class="tick"></span><span class="tt"></span>'; b.querySelector('.tt').textContent = title;
+    b.onclick = e => { e.stopPropagation(); picked.has(title) ? picked.delete(title) : picked.add(title); b.classList.toggle('on', picked.has(title));
+      go.textContent = picked.size ? 'Close ' + picked.size + ' selected' : 'Pick tabs to close'; };
+    g.appendChild(b);
+  });
+  const row = document.createElement('div'); row.className = 'tab-row';
+  const all = document.createElement('button'); all.className = 'tab-go ghost'; all.textContent = 'Close all ' + m.titles.length;
+  const go = document.createElement('button'); go.className = 'tab-go'; go.textContent = 'Pick tabs to close';
+  all.onclick = e => { e.stopPropagation(); send({ type: 'tabs_close', titles: m.titles }); closePicker(); };
+  go.onclick = e => { e.stopPropagation(); if (!picked.size) return; send({ type: 'tabs_close', titles: [...picked] }); closePicker(); };
+  row.append(all, go); g.appendChild(row);
+  $('cmenu').classList.add('open');
+}
 $('cmenu').onclick = closePicker;
 function onLongPress(el, fn) {
   let t = null; el._long = false;
@@ -830,15 +899,20 @@ function openClockMenu() {
 onLongPress(document.querySelector('.clock'), openClockMenu);
 
 /* the brand lettering ("Jarvis / subtitle") in wild fonts — press and hold it */
-const BRAND_FONTS = { 'default': ['Geist Mono', '', 'Clean'], 'monoton': ['Monoton', 'Monoton', 'Neon'],
-  'bungee-shade': ['Bungee Shade', 'Bungee+Shade', 'Shade'], 'nabla': ['Nabla', 'Nabla', 'Nabla 3D'], 'honk': ['Honk', 'Honk', 'Honk'],
-  'rubik-glitch': ['Rubik Glitch', 'Rubik+Glitch', 'Glitch'], 'press-start': ['Press Start 2P', 'Press+Start+2P', 'Arcade'],
-  'permanent-marker': ['Permanent Marker', 'Permanent+Marker', 'Marker'], 'pacifico': ['Pacifico', 'Pacifico', 'Script'],
-  'orbitron': ['Orbitron', 'Orbitron:wght@700', 'Sci-fi'], 'audiowide': ['Audiowide', 'Audiowide', 'Racing'],
-  'faster-one': ['Faster One', 'Faster+One', 'Speed'], 'creepster': ['Creepster', 'Creepster', 'Spooky'],
-  'rubik-wet-paint': ['Rubik Wet Paint', 'Rubik+Wet+Paint', 'Wet paint'], 'zen-dots': ['Zen Dots', 'Zen+Dots', 'Dots'],
-  'major-mono': ['Major Mono Display', 'Major+Mono+Display', 'Mono'], 'bungee-spice': ['Bungee Spice', 'Bungee+Spice', 'Spice'],
-  'rampart': ['Rampart One', 'Rampart+One', 'Outline'] };
+const BRAND_FONTS = { 'default': ['Geist Mono', '', 'Clean'],
+  'audiowide': ['Audiowide', 'Audiowide', 'Racing'],
+  'unbounded': ['Unbounded', 'Unbounded:wght@700', 'Unbounded'],
+  'syne': ['Syne', 'Syne:wght@800', 'Syne'],
+  'bricolage': ['Bricolage Grotesque', 'Bricolage+Grotesque:opsz,wght@12..96,800', 'Bricolage'],
+  'dela-gothic': ['Dela Gothic One', 'Dela+Gothic+One', 'Dela Gothic'],
+  'bagel': ['Bagel Fat One', 'Bagel+Fat+One', 'Bagel'],
+  'rubik-mono': ['Rubik Mono One', 'Rubik+Mono+One', 'Rubik Mono'],
+  'michroma': ['Michroma', 'Michroma', 'Michroma'],
+  'climate-crisis': ['Climate Crisis', 'Climate+Crisis', 'Climate'],
+  'tilt-warp': ['Tilt Warp', 'Tilt+Warp', 'Tilt Warp'],
+  'righteous': ['Righteous', 'Righteous', 'Righteous'],
+  'space-grotesk': ['Space Grotesk', 'Space+Grotesk:wght@700', 'Space Grotesk'],
+  'instrument': ['Instrument Serif', 'Instrument+Serif', 'Serif'] };
 function loadFont(family) {
   const id = 'bf-' + family.split(':')[0];
   if (!family || document.getElementById(id)) return;
@@ -864,7 +938,7 @@ onLongPress(document.querySelector('.top .l'), () => {
 
 /* the colour box (top right): theme + accent colour */
 const ACCENTS = ['#ff2a00', '#ff8a00', '#f5c400', '#2fcf74', '#14b8a6', '#3d7bff', '#7c5cff', '#ec4899', '#9ad7ff', '#f2f1ec'];
-const SKINS = [['editorial', 'Editorial'], ['glass', 'Glass'], ['neon', 'Neon'], ['soft', 'Soft'], ['terminal', 'Terminal']];
+const SKINS = [['editorial', 'Editorial'], ['glass', 'Glass'], ['aurora', 'Aurora'], ['paper', 'Paper'], ['midnight', 'Midnight'], ['bold', 'Bold']];
 $('swatch').addEventListener('click', () => openPicker('Theme', [
   { section: 'Interface' },
   ...SKINS.map(([k, l]) => ({ on: (UI.skin || 'editorial') === k, cls: 'cm-skin',
@@ -886,7 +960,7 @@ onLongPress($('bot'), () => openPicker('Mascot colour', MASCOT_COLORS.map(c => (
 
 /* ---------- touchpad: control the laptop cursor ---------- */
 function openPad() { if (PREVIEW) { toast('Preview — try it on the tablet'); return; } padOpen = true; $('pad').classList.add('open'); poke(); }
-function closePad() { padOpen = false; $('pad').classList.remove('open'); tilesReadyAt = Date.now() + 600; mouse('up', { button: 'left' }); $('padL').classList.remove('on'); }
+function closePad() { padOpen = false; $('pad').classList.remove('open', 'typing'); $('padType').classList.remove('on'); $('typeIn').blur(); tilesReadyAt = Date.now() + 600; mouse('up', { button: 'left' }); $('padL').classList.remove('on'); }
 $('padBtn').onclick = openPad; $('padHome').onclick = closePad;
 const mouse = (op, extra) => send(Object.assign({ type: 'mouse', op }, extra || {}));
 try { const sp = localStorage.getItem('jarvis-pad-speed'); if (sp) $('padSpeed').value = sp; } catch (e) {}
@@ -930,18 +1004,42 @@ $('padSpeed').oninput = () => { try { localStorage.setItem('jarvis-pad-speed', $
   $('padL').addEventListener('pointerup', lUp); $('padL').addEventListener('pointercancel', lUp);
   $('padR').addEventListener('click', () => mouse('click', { button: 'right' }));
 })();
-/* three fingers sliding anywhere on the home screen opens the touchpad */
-(() => {
-  const t = new Map(); let fired = false, sx = 0, sy = 0;
-  document.addEventListener('pointerdown', e => { if (padOpen) return; t.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (t.size === 3) { fired = false; sx = [...t.values()].reduce((a, p) => a + p.x, 0) / 3; sy = [...t.values()].reduce((a, p) => a + p.y, 0) / 3; } }, true);
-  document.addEventListener('pointermove', e => { const p = t.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
-    if (t.size >= 3 && !fired) { const cx = [...t.values()].reduce((a, p) => a + p.x, 0) / t.size, cy = [...t.values()].reduce((a, p) => a + p.y, 0) / t.size;
-      if (Math.hypot(cx - sx, cy - sy) > 60) { fired = true; tilesReadyAt = Date.now() + 800; openPad(); } } }, true);
-  const end = e => t.delete(e.pointerId);
-  document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
-})();
+/* typing: what you type appears on the laptop as you type (Send ↵ presses Enter) */
+$('padType').onclick = () => { const on = !$('pad').classList.contains('typing'); $('pad').classList.toggle('typing', on); $('padType').classList.toggle('on', on);
+  if (on) setTimeout(() => $('typeIn').focus(), 50); else $('typeIn').blur(); };
+let typed = '';
+$('typeIn').addEventListener('input', () => {
+  const now = $('typeIn').value;
+  if (now.startsWith(typed)) { if (now.length > typed.length) send({ type: 'keys', text: now.slice(typed.length) }); }
+  else { let k = 0; while (k < now.length && k < typed.length && now[k] === typed[k]) k++;
+    for (let i = 0; i < typed.length - k; i++) send({ type: 'keys', key: 'backspace' });
+    if (now.length > k) send({ type: 'keys', text: now.slice(k) }); }
+  typed = now;
+});
+$('typer').addEventListener('submit', e => { e.preventDefault(); send({ type: 'keys', key: 'enter' }); $('typeIn').value = ''; typed = ''; });
+$('typer').querySelectorAll('button[data-k]').forEach(b => b.addEventListener('click', () => {
+  send({ type: 'keys', key: b.dataset.k });
+  if (b.dataset.k === 'backspace' && typed) { typed = typed.slice(0, -1); $('typeIn').value = typed; }
+}));
 
+/* three fingers: swipe LEFT anywhere on home -> the touchpad slides in from the right; swipe RIGHT on it -> back home.
+   Touch events (not pointer events) so it also works on top of the app buttons. */
+(() => {
+  let sx = 0, sy = 0, on = false, fired = false;
+  const mid = ts => { let x = 0, y = 0; for (const p of ts) { x += p.clientX; y += p.clientY; } return [x / ts.length, y / ts.length]; };
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length >= 3) { [sx, sy] = mid(e.touches); on = true; fired = false; tilesReadyAt = Date.now() + 900; }
+  }, { capture: true, passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!on || fired || e.touches.length < 3) return;
+    const [x, y] = mid(e.touches), dx = x - sx, dy = y - sy;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      fired = true; tilesReadyAt = Date.now() + 900;
+      if (dx < 0 && !padOpen) openPad(); else if (dx > 0 && padOpen) closePad();
+    }
+  }, { capture: true, passive: true });
+  document.addEventListener('touchend', e => { if (e.touches.length === 0) on = false; }, { capture: true, passive: true });
+})();
 /* ---------- live transcript under the mic ---------- */
 let saidT = null;
 function showSaid(text, live, wake) {
@@ -968,7 +1066,7 @@ function updateMood() {
   else if (music) m = 'dance';
   else if (now - lastActivity > 10 * 60000) m = 'sleep';      // only sleeps after 10 minutes of no talking
   else m = 'idle';                                            // otherwise it plays and wanders around
-  if (m !== curMood) { curMood = m; act = ''; if (m !== 'idle') stopWalk(); paintBot(); }
+  if (m !== curMood) { curMood = m; if (Date.now() > reactUntil) act = ''; if (m !== 'idle') stopWalk(); paintBot(); }
 }
 let walking = false, facingLeft = false, botX = 0;
 function paintBot() {
@@ -1020,6 +1118,27 @@ $('bot').addEventListener('click', e => {
   setTimeout(() => $('bubble').classList.remove('show'), ms - 300);
   setTimeout(() => { act = ''; paintBot(); }, ms);
 });
+
+/* it reacts to what you say: waves back at "hello", blushes at "thank you", loves "good job" */
+var reactUntil = 0;
+function botReact(name, word, ms) {
+  reactUntil = Date.now() + ms;
+  if (UI.mascot_on === false) return;
+  lastActivity = Date.now(); if (curMood === 'sleep') curMood = '';
+  stopWalk(); act = name; paintBot();
+  $('bubble').textContent = word; $('bubble').classList.add('show');
+  setTimeout(() => $('bubble').classList.remove('show'), ms - 300);
+  setTimeout(() => { if (act === name) { act = ''; paintBot(); } }, ms);
+}
+function reactToSpeech(text) {
+  const t = (text || '').toLowerCase().replace(/^\W*(?:(?:hey|ok|okay|hi|hello)\W+)?jarvis\W*/, ' ');
+  const nm = (UI.mascot_name || '').trim();
+  if (/\b(hello|hi|hey|hiya|namaste|yo|good (morning|afternoon|evening)|what'?s up|how are you)\b/.test(t) || /^\W*(hey|hi|hello)\b/i.test(text || ''))
+    botReact('wave', nm ? 'hi! I\'m ' + nm : 'hi there!', 2600);
+  else if (/\b(thank(s| you)|love you|good (job|boy|work)|awesome|you'?re (the best|great|cute))\b/.test(t)) botReact('love', '♥', 2200);
+  else if (/\b(bye|good ?night|see you|sleep)\b/.test(t)) botReact('wave', 'bye!', 2200);
+  else if (/\b(haha|joke|funny|lol)\b/.test(t)) botReact('giggle', 'hihi!', 1800);
+}
 
 /* idle play, like a baby: blink, wink, look around, boop its antenna, rub its head, yawn, giggle, wave */
 const ACTS = [['look', 2400], ['wink', 1100], ['boop', 2300], ['rub', 2300], ['yawn', 2500], ['giggle', 1600], ['wave', 2100], ['peek', 1200], ['look', 2400], ['boop', 2300]];
@@ -1098,13 +1217,14 @@ function connect() {
       if (m.deck) renderDeck(m.deck);
     }
     else if (m.type === 'partial') showSaid(m.text, true, m.wake);
-    else if (m.type === 'transcript') showSaid(m.text.replace(/^\W*(?:(?:hey|ok|okay|hi|hello)\W+)?jarvis\W*/i, '') || m.text, false, true);
+    else if (m.type === 'transcript') { reactToSpeech(m.text); showSaid(m.text.replace(/^\W*(?:(?:hey|ok|okay|hi|hello)\W+)?jarvis\W*/i, '') || m.text, false, true); }
     else if (m.type === 'reply') { $('reply').textContent = m.text; play(m); }
     else if (m.type === 'toast') toast(m.text);
     else if (m.type === 'volume') showVolume(m.value, true);
     else if (m.type === 'laptop') { setLink(m.online ? 'on' : 'wait', m.online ? 'Linked' : 'Laptop offline'); if (!m.online) toast('Start Jarvis Helper on the laptop to control it'); }
     else if (m.type === 'media') showMedia(m);
     else if (m.type === 'music_results') showResults(m);
+    else if (m.type === 'tabs_list') showTabs(m);
     else if (m.type === 'sleep') goToSleep();
   };
 }
@@ -1258,7 +1378,7 @@ function tabletVoice(text) {
 
 /* ---------- voice in ---------- */
 async function startMic() {
-  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000 } });
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
   if (proc) proc.disconnect();
   const src = ctx.createMediaStreamSource(stream);
@@ -1270,7 +1390,12 @@ async function startMic() {
     if (speaking || paused || asleep || !ws || ws.readyState !== 1) return;
     const inp = e.inputBuffer.getChannelData(0), n = Math.floor(inp.length / ratio), out = new Int16Array(n);
     for (let i = 0; i < inp.length; i += 64) if (inp[i] > 1e-5 || inp[i] < -1e-5) { lastSound = Date.now(); break; }
-    for (let i = 0; i < n; i++) { const s = inp[Math.floor(i * ratio)]; out[i] = s < -1 ? -32768 : s > 1 ? 32767 : s * 32767; }
+    /* average each group of samples (a proper low-pass) instead of skipping them: clearer words, no aliasing */
+    for (let i = 0; i < n; i++) {
+      const a = Math.floor(i * ratio), b = Math.max(a + 1, Math.floor((i + 1) * ratio)); let sum = 0;
+      for (let j = a; j < b; j++) sum += inp[j];
+      const s = sum / (b - a); out[i] = s < -1 ? -32768 : s > 1 ? 32767 : s * 32767;
+    }
     ws.send(out.buffer);
   };
   src.connect(proc); proc.connect(ctx.destination);
