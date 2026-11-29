@@ -93,7 +93,14 @@ html.clock-pixel .hm, html body .cm-opt .hm.cs-pixel { font-family: Silkscreen, 
 html.clock-round .hm, html body .cm-opt .hm.cs-round { font-family: Fredoka, var(--sans); font-weight: 600; letter-spacing: -2px; line-height: .86; }
 html.clock-gradient .hm, html body .cm-opt .hm.cs-gradient { font-family: var(--sans); font-weight: 600; letter-spacing: -5px; line-height: .86; color: transparent;
   background: linear-gradient(115deg, var(--clock) 20%, var(--accent)); -webkit-background-clip: text; background-clip: text; }
-.hm .colon { display: inline-block; animation: colon 2s ease-in-out infinite; will-change: opacity; }
+.hm { display: inline-flex; align-items: center; }
+.hm .colon { display: block; position: relative; flex: none; width: .2em; height: .5em; margin: 0 .05em; }
+.hm .colon i { position: absolute; left: .04em; width: .12em; height: .12em; border-radius: .03em; background: currentColor; -webkit-animation: colon 2s ease-in-out infinite; animation: colon 2s ease-in-out infinite; }
+html .hm .colon i:first-child { top: 0; } html .hm .colon i:last-child { bottom: 0; }
+html.clock-round .hm .colon i, html.clock-thin .hm .colon i, html.clock-serif .hm .colon i, html.clock-gradient .hm .colon i { border-radius: 50%; }
+html.clock-gradient .hm .colon i { background: var(--accent); }
+html.clock-outline .hm .colon i { background: transparent; box-shadow: inset 0 0 0 1.6px var(--clock); }
+@-webkit-keyframes colon { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
 @keyframes colon { 0%, 100% { opacity: 1; } 50% { opacity: .18; } }   /* a soft breathing pulse, once every 2 s */
 .ampm { padding-bottom: 6px; }
 .greet { margin-top: 12px; font-size: 22px; font-weight: 300; letter-spacing: -.4px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -520,26 +527,30 @@ html.skin-aurora[data-theme="light"] { --bg: #eef3f7; --panel: rgba(255,255,255,
   --bgimg: radial-gradient(70% 60% at 15% 10%, rgba(46,230,170,.30), transparent 60%), radial-gradient(60% 70% at 85% 30%, rgba(124,92,255,.25), transparent 60%); }
 html.skin-aurora .card, html.skin-aurora .tile, html.skin-aurora .vol, html.skin-aurora .vb { border-radius: 24px; border-color: rgba(255,255,255,.14); }
 html.skin-aurora .hm { background: linear-gradient(100deg, #5ef2c2, var(--accent) 60%, #9d8bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-/* Paper: warm newspaper — cream page, ink-black serif headings, hairline rules */
-html.skin-paper { --bg: #f3ecdf; --panel: #f8f3e9; --panel-2: #efe6d6; --ink: #1d1a16; --mute: #6f665a; --faint: #b8ad9c; --line: rgba(29,26,22,.14); --line-2: rgba(29,26,22,.28); --clock: #1d1a16; }
-html.skin-paper[data-theme="dark"] { --bg: #1a1814; --panel: #211e19; --panel-2: #29251f; --ink: #efe6d6; --mute: #a39883; --line: rgba(239,230,214,.12); --line-2: rgba(239,230,214,.24); --clock: #efe6d6; }
-html.skin-paper .card, html.skin-paper .tile, html.skin-paper .vol, html.skin-paper .vb, html.skin-paper .sq { border-radius: 4px; box-shadow: none; border-color: var(--line-2); }
-html.skin-paper .hm, html.skin-paper .greet { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -1px; }
-html.skin-paper .top { border-bottom: 2px solid var(--ink); }
-/* Midnight: deep navy, electric-blue highlights, pill shapes */
-html.skin-midnight { --bg: #060a1a; --panel: #0c1330; --panel-2: #111a3d; --ink: #e8edff; --mute: #8b96c4; --faint: #3b4675; --line: rgba(140,160,255,.12); --line-2: rgba(140,160,255,.24);
-  --bgimg: linear-gradient(180deg, #0b1440 0%, #060a1a 70%); }
-html.skin-midnight[data-theme="light"] { --bg: #eaf0ff; --panel: #ffffff; --panel-2: #f3f6ff; --ink: #0d1640; --mute: #5b6797; --bgimg: linear-gradient(180deg, #dfe8ff, #eaf0ff 70%); }
-html.skin-midnight .card, html.skin-midnight .tile { border-radius: 26px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
-html.skin-midnight .vol, html.skin-midnight .vb, html.skin-midnight .sq { border-radius: 999px; }
-/* Bold: brutalist — thick black outlines, hard offset shadows, flat colour */
-html.skin-bold { --bg: #fffdf5; --panel: #ffffff; --panel-2: #fff6d6; --ink: #0d0d0d; --mute: #3f3f3f; --faint: #9a9a9a; --line: #0d0d0d; --line-2: #0d0d0d; --clock: #0d0d0d; }
-html.skin-bold[data-theme="dark"] { --bg: #151515; --panel: #1f1f1f; --panel-2: #2a2a2a; --ink: #fafafa; --mute: #cfcfcf; --line: #fafafa; --line-2: #fafafa; --clock: #fafafa; }
-html.skin-bold .card, html.skin-bold .tile, html.skin-bold .vol, html.skin-bold .vb, html.skin-bold .sq { border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink); }
-html.skin-bold .tile:active, html.skin-bold .sq:active { box-shadow: 1px 1px 0 var(--ink); transform: translate(3px, 3px); }
-html.skin-bold .tile .logo { background: var(--accent); border-radius: 10px; }
-html.skin-bold .greet { font-weight: 700; }
-html[class*="skin-"] body { background: var(--bgimg, none), var(--bg); background-color: var(--bg); }
+/* Sunset: warm peach → coral → violet sky */
+html.skin-sunset { --bg: #1b0f1f; --panel: rgba(255,255,255,.07); --panel-2: rgba(255,255,255,.1); --line: rgba(255,255,255,.12); --line-2: rgba(255,255,255,.2);
+  --bgimg: radial-gradient(80% 70% at 0% 0%, rgba(255,150,90,.55), transparent 60%), radial-gradient(70% 70% at 100% 20%, rgba(255,70,120,.45), transparent 60%), radial-gradient(90% 70% at 50% 110%, rgba(120,60,220,.5), transparent 60%); }
+html.skin-sunset[data-theme="light"] { --bg: #fff1ea; --panel: rgba(255,255,255,.72); --ink: #2a1320; --mute: #8a5d6c;
+  --bgimg: radial-gradient(80% 70% at 0% 0%, rgba(255,170,110,.55), transparent 60%), radial-gradient(70% 70% at 100% 20%, rgba(255,110,150,.4), transparent 60%), radial-gradient(90% 70% at 50% 110%, rgba(160,110,255,.35), transparent 60%); }
+/* Ocean: deep teal → blue lagoon */
+html.skin-ocean { --bg: #04141c; --panel: rgba(255,255,255,.06); --panel-2: rgba(255,255,255,.09); --line: rgba(160,230,255,.12); --line-2: rgba(160,230,255,.22);
+  --bgimg: radial-gradient(80% 70% at 0% 0%, rgba(0,200,200,.45), transparent 60%), radial-gradient(70% 80% at 100% 100%, rgba(30,100,255,.5), transparent 60%), radial-gradient(60% 50% at 70% 10%, rgba(120,255,220,.18), transparent 60%); }
+html.skin-ocean[data-theme="light"] { --bg: #e8f8fb; --panel: rgba(255,255,255,.75); --ink: #06212c; --mute: #4f7683;
+  --bgimg: radial-gradient(80% 70% at 0% 0%, rgba(0,210,210,.35), transparent 60%), radial-gradient(70% 80% at 100% 100%, rgba(60,130,255,.35), transparent 60%); }
+/* Berry: magenta → deep purple glow */
+html.skin-berry { --bg: #12061a; --panel: rgba(255,255,255,.06); --panel-2: rgba(255,255,255,.09); --line: rgba(255,180,240,.12); --line-2: rgba(255,180,240,.22);
+  --bgimg: radial-gradient(80% 70% at 100% 0%, rgba(255,60,170,.45), transparent 60%), radial-gradient(80% 80% at 0% 100%, rgba(110,50,255,.5), transparent 60%), radial-gradient(50% 40% at 30% 20%, rgba(255,140,220,.18), transparent 60%); }
+html.skin-berry[data-theme="light"] { --bg: #fdeefa; --panel: rgba(255,255,255,.75); --ink: #2a0c2a; --mute: #8a5a86;
+  --bgimg: radial-gradient(80% 70% at 100% 0%, rgba(255,90,190,.35), transparent 60%), radial-gradient(80% 80% at 0% 100%, rgba(140,90,255,.35), transparent 60%); }
+html.skin-sunset .card, html.skin-sunset .tile, html.skin-sunset .vol, html.skin-sunset .vb,
+html.skin-ocean .card, html.skin-ocean .tile, html.skin-ocean .vol, html.skin-ocean .vb,
+html.skin-berry .card, html.skin-berry .tile, html.skin-berry .vol, html.skin-berry .vb { border-radius: 24px; background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.04)); border-color: rgba(255,255,255,.16); }
+html.skin-sunset[data-theme="light"] .tile, html.skin-ocean[data-theme="light"] .tile, html.skin-berry[data-theme="light"] .tile,
+html.skin-sunset[data-theme="light"] .card, html.skin-ocean[data-theme="light"] .card, html.skin-berry[data-theme="light"] .card { background: linear-gradient(160deg, rgba(255,255,255,.95), rgba(255,255,255,.6)); }
+html.skin-sunset .hm { background: linear-gradient(100deg, #ffb36b, #ff5c8a 55%, #a77bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.skin-ocean .hm { background: linear-gradient(100deg, #5ff3e0, #3aa8ff 60%, #6b7bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.skin-berry .hm { background: linear-gradient(100deg, #ff8ad8, #ff3fa4 45%, #8a5cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.skin-sunset .hm .colon i, html.skin-ocean .hm .colon i, html.skin-berry .hm .colon i, html.skin-aurora .hm .colon i { background: var(--accent); }html[class*="skin-"] body { background: var(--bgimg, none), var(--bg); background-color: var(--bg); }
 html.skin-glass { --bgimg: radial-gradient(120% 90% at 10% 0%, #1d2a55 0%, transparent 55%), radial-gradient(90% 80% at 100% 100%, #3b1d55 0%, transparent 60%); }
 html.skin-glass[data-theme="light"] { --bgimg: radial-gradient(120% 90% at 10% 0%, #cfdcff 0%, transparent 55%), radial-gradient(90% 80% at 100% 100%, #f3d6ff 0%, transparent 60%); }
 /* the touchpad follows the chosen interface */
@@ -548,10 +559,9 @@ html[class*="skin-"] .pad { background: var(--bgimg, none), var(--bg); backgroun
 .skin-ic.s-editorial { background: linear-gradient(90deg, #0a0a0a 50%, #ff2a00 50% 56%, #121212 56%); border-radius: 6px; }
 .skin-ic.s-glass { background: radial-gradient(at 20% 10%, #3d5bd8, transparent 60%), radial-gradient(at 90% 90%, #9b4ad8, transparent 60%), #0b1020; border-radius: 14px; }
 .skin-ic.s-aurora { background: radial-gradient(at 15% 10%, #2ee6aa, transparent 60%), radial-gradient(at 85% 40%, #7c5cff, transparent 60%), #070b14; border-radius: 12px; }
-.skin-ic.s-paper { background: linear-gradient(#1d1a16 0 3px, #f3ecdf 3px); border-radius: 3px; }
-.skin-ic.s-midnight { background: linear-gradient(180deg, #1b2a7a, #060a1a); border-radius: 14px; box-shadow: inset 0 0 0 2px #3d7bff; }
-.skin-ic.s-bold { background: #ffd400; border: 2.5px solid #0d0d0d; border-radius: 8px; box-shadow: 3px 3px 0 #0d0d0d; }
-/* × on app buttons: closes the Chrome tabs that button opened */
+.skin-ic.s-sunset { background: radial-gradient(at 0% 0%, #ff9a5a, transparent 60%), radial-gradient(at 100% 30%, #ff4f8a, transparent 60%), radial-gradient(at 50% 110%, #7a3cff, transparent 60%), #1b0f1f; border-radius: 12px; }
+.skin-ic.s-ocean { background: radial-gradient(at 0% 0%, #00c8c8, transparent 60%), radial-gradient(at 100% 100%, #1e64ff, transparent 60%), #04141c; border-radius: 12px; }
+.skin-ic.s-berry { background: radial-gradient(at 100% 0%, #ff3caa, transparent 60%), radial-gradient(at 0% 100%, #6e32ff, transparent 60%), #12061a; border-radius: 12px; }/* × on app buttons: closes the Chrome tabs that button opened */
 .tile .tx { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--bg);
   color: var(--mute); display: flex; align-items: center; justify-content: center; padding: 0; z-index: 2; }
 .tile .tx svg { width: 13px; height: 13px; }
@@ -601,13 +611,14 @@ html[class*="skin-"] .pad { background: var(--bgimg, none), var(--bg); backgroun
 .deckwrap .deck { position: absolute; inset: 0; transition: transform .42s var(--ease), opacity .3s; }
 .deck.out-up { transform: translateY(-14%); opacity: 0; pointer-events: none; }
 .deck.out-down { transform: translateY(14%); opacity: 0; pointer-events: none; }
-.dots { display: flex; gap: 6px; justify-content: center; padding-top: 8px; height: 16px; }
-.dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--line-2); transition: width .3s var(--ease), background .3s; }
-.dots i.on { width: 18px; background: var(--accent); }
+.right { position: relative; }
+.dots { position: fixed; right: 5px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 5; }
+.dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--line-2); transition: height .3s var(--ease), background .3s; }
+.dots i.on { height: 18px; background: var(--accent); }
 .rhead .pg { color: var(--mute); }
 
 /* ======================= screen switcher (top middle, like a phone) ======================= */
-.switcher { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 70; display: flex; gap: 2px; padding: 3px;
+.switcher { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 70; transition: opacity .2s; display: flex; gap: 2px; padding: 3px;
   border-radius: 999px; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
 .switcher button { height: 30px; padding: 0 14px; border-radius: 999px; border: 0; background: transparent; color: var(--mute);
   font: 500 12.5px var(--sans); display: inline-flex; align-items: center; gap: 6px; transition: background .25s, color .25s; }
@@ -621,13 +632,14 @@ html.on-stats .switcher button.on { background: #e11d2e; color: #fff; }
 /* ======================= Reelio agency stats — red & white ======================= */
 .stats { position: fixed; inset: 0; z-index: 60; transform: translateX(-100%); transition: transform .42s var(--ease); overflow: hidden;
   color: #1a0507; font-family: var(--sans); display: flex; flex-direction: column; padding: 12px 18px 16px; gap: 12px;
-  background: radial-gradient(90% 70% at 0% 0%, #ff3b3f 0%, rgba(255,59,63,0) 55%),
-              radial-gradient(80% 90% at 100% 100%, #ffd9dc 0%, rgba(255,217,220,0) 60%),
-              linear-gradient(135deg, #fff 0%, #fff4f4 55%, #ffe3e5 100%); }
+  background: radial-gradient(70% 55% at 0% 0%, rgba(255,70,85,.95) 0%, rgba(255,70,85,0) 60%),
+              radial-gradient(60% 50% at 100% 0%, rgba(255,150,140,.45) 0%, rgba(255,150,140,0) 65%),
+              radial-gradient(80% 80% at 100% 100%, rgba(255,200,210,.9) 0%, rgba(255,200,210,0) 60%),
+              linear-gradient(135deg, #ffffff 0%, #fff5f6 50%, #ffe8ec 100%); }
 .stats.open { transform: none; }
 .stats .shead { display: flex; align-items: center; gap: 12px; }
 .stats .brandmark { display: flex; align-items: baseline; gap: 10px; }
-.stats .brandmark b { font: 800 26px/1 var(--sans); letter-spacing: -1px; color: #fff; text-shadow: 0 2px 14px rgba(160,0,10,.35); }
+.stats .brandmark img { height: 30px; width: auto; display: block; filter: drop-shadow(0 2px 10px rgba(150,0,20,.35)); }
 .stats .brandmark span { font: 600 11px var(--mono); letter-spacing: 1.6px; text-transform: uppercase; color: rgba(255,255,255,.9); }
 .stats .live { display: inline-flex; align-items: center; gap: 6px; font: 600 11px var(--mono); letter-spacing: 1.2px; color: #b3101f;
   background: #fff; padding: 6px 10px; border-radius: 999px; box-shadow: 0 4px 14px rgba(225,29,46,.18); }
@@ -644,7 +656,12 @@ html.on-stats .switcher button.on { background: #e11d2e; color: #fff; }
 .sc .sub { font-size: 12.5px; color: #7d4950; margin-top: 4px; }
 .sc .up { color: #0f9d58; font-weight: 600; } .sc .down { color: #e11d2e; font-weight: 600; }
 .sc.hero { grid-row: 1 / 3; color: #fff; border: 0;
-  background: linear-gradient(160deg, #ff3b3f 0%, #e11d2e 45%, #9e0b1a 100%); box-shadow: 0 18px 40px rgba(200,15,30,.35); }
+  background: radial-gradient(120% 70% at 100% 0%, rgba(255,214,222,.55) 0%, rgba(255,214,222,0) 45%),
+              radial-gradient(90% 60% at 0% 100%, rgba(120,0,40,.55) 0%, rgba(120,0,40,0) 60%),
+              linear-gradient(150deg, #ff7a6b 0%, #ff3b4f 28%, #e0193a 55%, #b00d3a 80%, #7d0a35 100%);
+  box-shadow: 0 18px 40px rgba(200,15,45,.32), inset 0 1px 0 rgba(255,255,255,.35); }
+.sc.hero::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 40%); }
 .sc.hero .k { color: rgba(255,255,255,.85); } .sc.hero .v { color: #fff; font-size: 64px; letter-spacing: -3px; }
 .sc.hero .sub { color: rgba(255,255,255,.85); }
 .spark { flex: 1; min-height: 60px; margin-top: 10px; display: flex; align-items: flex-end; gap: 4px; }
@@ -667,7 +684,19 @@ html.on-stats .switcher button.on { background: #e11d2e; color: #fff; }
 .leadl div i { width: 26px; height: 26px; border-radius: 50%; flex: none; background: linear-gradient(135deg, #ff6b75, #e11d2e); color: #fff;
   font: 700 11px/26px var(--sans); text-align: center; font-style: normal; }
 .leadl div span { color: #a3313b; font-size: 11.5px; margin-left: auto; padding-left: 8px; }
-.sfoot { display: flex; justify-content: space-between; font: 500 11px var(--mono); letter-spacing: 1px; color: #a3313b; text-transform: uppercase; }</style>
+.sfoot { display: flex; justify-content: space-between; font: 500 11px var(--mono); letter-spacing: 1px; color: #a3313b; text-transform: uppercase; }html.picker-open .switcher { opacity: 0; pointer-events: none; }
+.cmenu { z-index: 90 !important; }
+/* rearranging apps */
+@keyframes wig { 0% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg) translateY(-1px); } 100% { transform: rotate(-1.6deg); } }
+@-webkit-keyframes wig { 0% { -webkit-transform: rotate(-1.6deg); } 50% { -webkit-transform: rotate(1.6deg) translateY(-1px); } 100% { -webkit-transform: rotate(-1.6deg); } }
+.tile.wig { opacity: 1 !important; -webkit-animation: wig .28s ease-in-out infinite; animation: wig .28s ease-in-out infinite; }
+.tile.wig .tx { display: none; }
+.tile.picked { opacity: 1 !important; -webkit-animation: none; animation: none; transform: scale(1.07); border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 14px 30px var(--glow); z-index: 3; }
+.editdone { position: absolute; right: 0; top: -4px; z-index: 6; height: 30px; padding: 0 16px; border-radius: 15px; border: 0; background: var(--accent); color: #fff;
+  font: 600 13px var(--sans); opacity: 0; transform: scale(.8); pointer-events: none; transition: opacity .2s, transform .2s var(--ease); }
+.editdone.show { opacity: 1; transform: none; pointer-events: auto; }
+html.editing .rhead > span:last-child { opacity: 0; }
+</style>
 </head>
 <body class="offline">
 <div class="app">
@@ -675,7 +704,6 @@ html.on-stats .switcher button.on { background: #e11d2e; color: #fff; }
     <div class="l mono"><b id="brand">Jarvis</b><span id="subtitle">/ OS 2</span></div>
     <div class="r">
       <span class="link mono" id="link"><i></i><span id="linkText">Connecting</span></span>
-      <button class="sq" id="padBtn" aria-label="Touchpad for the laptop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14.5h18M12 14.5V20"/></svg></button>
       <button class="sq swatch" id="swatch" aria-label="Theme and colour"><span class="mark"></span></button>
       <button class="sq" id="reload" aria-label="Reload Jarvis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5A8 8 0 1 1 17.7 6"/><path d="M20 4v5h-5"/></svg></button>
       <button class="sq" id="theme" aria-label="Light or dark theme">
@@ -761,7 +789,8 @@ html.on-stats .switcher button.on { background: #e11d2e; color: #fff; }
   </section>
 
   <section class="right">
-    <div class="rhead mono rise" style="animation-delay:.05s"><span><span id="lblDeck">Deck</span></span><span><span class="pg" id="pgLbl"></span> Tap to launch on laptop</span></div>
+    <div class="rhead mono rise" style="animation-delay:.05s"><span><span id="lblDeck">Deck</span></span><span>Tap to launch on laptop</span></div>
+    <button class="editdone" id="editDone">Done</button>
     <div class="deckwrap" id="deckwrap"><div class="deck" id="deck"></div></div>
     <div class="dots" id="dots"></div>
   </section>
@@ -785,7 +814,7 @@ html.on-stats .switcher button.on { background: #e11d2e; color: #fff; }
 </nav>
 <div class="stats" id="stats">
   <div class="shead">
-    <div class="brandmark"><b id="agName">REELIO</b><span>Agency pulse</span></div>
+    <div class="brandmark"><img src="/icons/reelio-logo.png" alt="Reelio"><span>Agency pulse</span></div>
     <span class="live"><i></i><span id="agUpd">LIVE</span></span>
     <button class="shome" id="statsHome" aria-label="Back to Jarvis home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg> Home</button>
   </div>
@@ -795,9 +824,9 @@ html.on-stats .switcher button.on { background: #e11d2e; color: #fff; }
       <div class="spark" id="agSpark"></div></div>
     <div class="sc"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram followers</div>
       <div class="v" id="agFol">0</div><div class="sub" id="agFolSub">@reelio.agency</div><div class="ring" id="agRing" data-l="0%"></div></div>
-    <div class="sc"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 15a2 2 0 0 1-2 2H8l-4 3.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>Messages</div>
+    <div class="sc"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 15a2 2 0 0 1-2 2H8l-4 3.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>Instagram messages</div>
       <div class="bump"><button data-f="messages" data-d="-1">−</button><button data-f="messages" data-d="1">+</button></div>
-      <div class="v" id="agMsg">0</div><div class="sub" id="agMsgSub">enquiries</div></div>
+      <div class="v" id="agMsg">0</div><div class="sub" id="agMsgSub">Instagram chats</div></div>
     <div class="sc"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Potential leads</div>
       <div class="bump"><button data-f="leads" data-d="-1">−</button><button data-f="leads" data-d="1">+</button></div>
       <div class="v" id="agLeads">0</div>
@@ -818,8 +847,7 @@ html.on-stats .switcher button.on { background: #e11d2e; color: #fff; }
   <form class="typer" id="typer" autocomplete="off"><input id="typeIn" placeholder="Type here — it appears on the laptop" enterkeyhint="send">
     <button type="button" data-k="backspace" aria-label="Backspace">⌫</button><button type="button" data-k="tab">Tab</button><button type="button" data-k="esc">Esc</button>
     <button type="submit" class="send">Send ↵</button></form>
-  <div class="surface" id="surface"><span class="dotp" id="padDot"></span>
-    <div class="hint mono">1 finger: move · tap: click · 2 fingers: scroll · 2-finger tap: right-click · hold Left to drag</div></div>
+  <div class="surface" id="surface"><span class="dotp" id="padDot"></span></div>
   <div class="pbtns"><button id="padL">Left</button><button id="padR">Right</button></div>
 </div>
 <div class="toast mono" id="toast"></div>
@@ -849,7 +877,6 @@ function showPage(p, dir) {
     requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove('out-down', 'out-up'))); } else old.remove();
   box.id = 'deck'; deckPage = p;
   $('dots').innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => '<i' + (i === p ? ' class="on"' : '') + '></i>').join('') : '';
-  $('pgLbl').textContent = pages > 1 ? (p + 1) + ' / ' + pages + ' ·' : '';
   DECK.slice(p * perPage(), (p + 1) * perPage()).forEach((t, k) => {
     const i = p * perPage() + k;
     const el = document.createElement('div');
@@ -867,9 +894,17 @@ function showPage(p, dir) {
     }
     const letter = el.querySelector('.letter'); if (letter) letter.textContent = (t.label || '?').charAt(0);
     /* only a real, deliberate tap on this tile launches it (no stray taps when the page opens or a finger slides) */
-    el.addEventListener('pointerdown', e => { el._pd = { t: Date.now(), x: e.clientX, y: e.clientY }; });
+    el.addEventListener('pointerdown', e => {
+      el._pd = { t: Date.now(), x: e.clientX, y: e.clientY }; el._held = false; clearTimeout(el._lp);
+      if (!editing) el._lp = setTimeout(() => { if (el._pd) { el._held = true; enterEdit(i); } }, 550);   /* hold -> rearrange mode */
+    });
+    el.addEventListener('pointermove', e => { if (el._pd && Math.hypot(e.clientX - el._pd.x, e.clientY - el._pd.y) > 12) clearTimeout(el._lp); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, () => clearTimeout(el._lp)));
+    if (editing) { el.classList.add('wig'); el.style.animationDelay = (-(k % 3) * 0.09) + 's'; if (picked === i) el.classList.add('picked'); }
     el.addEventListener('click', e => {
       const pd = el._pd; el._pd = null;
+      if (el._held) { el._held = false; return; }                 // that was the hold that started rearranging
+      if (editing) { e.stopPropagation(); editTap(i); return; }
       if (!pd || Date.now() < tilesReadyAt || Date.now() - pd.t > 900 || Math.hypot(e.clientX - pd.x, e.clientY - pd.y) > 18 || padOpen) return;
       el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
       clearTimeout(el._hitT); el._hitT = setTimeout(() => el.classList.remove('hit'), 900); poke();
@@ -879,6 +914,31 @@ function showPage(p, dir) {
     });
     box.appendChild(el);
   });
+}
+
+/* ---------- rearrange apps like iPhone: hold any app -> they all wiggle -> tap one, then tap where it goes -> Done ---------- */
+let editing = false, picked = -1, ORDER = null;
+function enterEdit(i) {
+  if (editing) return;
+  editing = true; picked = i; ORDER = DECK.map((_, n) => n);
+  document.documentElement.classList.add('editing'); $('editDone').classList.add('show');
+  if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {}
+  toast('Tap an app, then tap where it should go'); showPage(deckPage, 0);
+}
+function editTap(i) {
+  if (picked < 0) { picked = i; }
+  else if (picked === i) { picked = -1; }
+  else {                                     /* move the picked app to this spot */
+    const it = DECK.splice(picked, 1)[0], o = ORDER.splice(picked, 1)[0];
+    DECK.splice(i, 0, it); ORDER.splice(i, 0, o); picked = -1; launchSound();
+  }
+  showPage(deckPage, 0);
+}
+function exitEdit() {
+  if (!editing) return;
+  editing = false; picked = -1; document.documentElement.classList.remove('editing'); $('editDone').classList.remove('show');
+  if (ORDER && ORDER.some((v, n) => v !== n)) { send({ type: 'deck_order', order: ORDER }); toast('New layout saved'); }
+  ORDER = null; tilesReadyAt = Date.now() + 500; showPage(deckPage, 0);
 }
 
 /* ---------- look (from Jarvis Studio) ---------- */
@@ -974,9 +1034,9 @@ function openPicker(title, items, cols) {
     b.onclick = e => { e.stopPropagation(); it.pick(); closePicker(); };
     g.appendChild(b);
   });
-  $('cmenu').classList.add('open');
+  $('cmenu').classList.add('open'); document.documentElement.classList.add('picker-open');
 }
-function closePicker() { $('cmenu').classList.remove('open'); }
+function closePicker() { $('cmenu').classList.remove('open'); document.documentElement.classList.remove('picker-open'); }
 /* several tabs open for one button: tick the ones to close */
 function showTabs(m) {
   $('cmTitle').textContent = m.label + ' · ' + m.titles.length + ' tabs open';
@@ -995,7 +1055,7 @@ function showTabs(m) {
   all.onclick = e => { e.stopPropagation(); send({ type: 'tabs_close', titles: m.titles }); closePicker(); };
   go.onclick = e => { e.stopPropagation(); if (!picked.size) return; send({ type: 'tabs_close', titles: [...picked] }); closePicker(); };
   row.append(all, go); g.appendChild(row);
-  $('cmenu').classList.add('open');
+  $('cmenu').classList.add('open'); document.documentElement.classList.add('picker-open');
 }
 $('cmenu').onclick = closePicker;
 function onLongPress(el, fn) {
@@ -1054,7 +1114,7 @@ onLongPress(document.querySelector('.top .l'), () => {
 
 /* the colour box (top right): theme + accent colour */
 const ACCENTS = ['#ff2a00', '#ff8a00', '#f5c400', '#2fcf74', '#14b8a6', '#3d7bff', '#7c5cff', '#ec4899', '#9ad7ff', '#f2f1ec'];
-const SKINS = [['editorial', 'Editorial'], ['glass', 'Glass'], ['aurora', 'Aurora'], ['paper', 'Paper'], ['midnight', 'Midnight'], ['bold', 'Bold']];
+const SKINS = [['editorial', 'Editorial'], ['glass', 'Glass'], ['aurora', 'Aurora'], ['sunset', 'Sunset'], ['ocean', 'Ocean'], ['berry', 'Berry']];
 $('swatch').addEventListener('click', () => openPicker('Theme', [
   { section: 'Interface' },
   ...SKINS.map(([k, l]) => ({ on: (UI.skin || 'editorial') === k, cls: 'cm-skin',
@@ -1077,7 +1137,7 @@ onLongPress($('bot'), () => openPicker('Mascot colour', MASCOT_COLORS.map(c => (
 /* ---------- touchpad: control the laptop cursor ---------- */
 function openPad() { if (PREVIEW) { toast('Preview — try it on the tablet'); return; } padOpen = true; $('pad').classList.add('open'); poke(); }
 function closePad() { padOpen = false; $('pad').classList.remove('open', 'typing'); $('padType').classList.remove('on'); $('typeIn').blur(); tilesReadyAt = Date.now() + 600; mouse('up', { button: 'left' }); $('padL').classList.remove('on'); }
-$('padBtn').onclick = openPad; $('padHome').onclick = closePad;
+$('padHome').onclick = closePad;
 const mouse = (op, extra) => send(Object.assign({ type: 'mouse', op }, extra || {}));
 try { const sp = localStorage.getItem('jarvis-pad-speed'); if (sp) $('padSpeed').value = sp; } catch (e) {}
 $('padSpeed').oninput = () => { try { localStorage.setItem('jarvis-pad-speed', $('padSpeed').value); } catch (e) {} };
@@ -1138,23 +1198,33 @@ $('typer').querySelectorAll('button[data-k]').forEach(b => b.addEventListener('c
   if (b.dataset.k === 'backspace' && typed) { typed = typed.slice(0, -1); $('typeIn').value = typed; }
 }));
 
-/* ---------- sound when an app opens: a soft two-note "pop-ding" ---------- */
+/* ---------- sound when an app opens: a soft glassy two-note chime (gentle, like iOS) ---------- */
+let chimeBus = null;
 function launchSound() {
   try {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state !== 'running') ctx.resume();
-    const t0 = ctx.currentTime, out = ctx.createGain(); out.gain.value = .22; out.connect(ctx.destination);
-    [[660, 0, .16], [990, .07, .32]].forEach(([hz, at, len]) => {
-      const o = ctx.createOscillator(), g = ctx.createGain(), o2 = ctx.createOscillator();
-      o.type = 'sine'; o2.type = 'triangle'; o.frequency.setValueAtTime(hz, t0 + at); o2.frequency.setValueAtTime(hz * 2, t0 + at);
-      o.frequency.exponentialRampToValueAtTime(hz * 1.04, t0 + at + len);
-      g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(1, t0 + at + .012); g.gain.exponentialRampToValueAtTime(.001, t0 + at + len);
-      const g2 = ctx.createGain(); g2.gain.value = .18; o2.connect(g2); g2.connect(g);
-      o.connect(g); g.connect(out); o.start(t0 + at); o2.start(t0 + at); o.stop(t0 + at + len + .02); o2.stop(t0 + at + len + .02);
+    if (!chimeBus) {   /* warm low-pass + a short, airy echo, so it feels like a room instead of a beep */
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200; lp.Q.value = .3;
+      const master = ctx.createGain(); master.gain.value = .16;
+      const dl = ctx.createDelay(); dl.delayTime.value = .11; const fb = ctx.createGain(); fb.gain.value = .28;
+      const wet = ctx.createGain(); wet.gain.value = .35; const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 2600;
+      lp.connect(master); lp.connect(dl); dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(wet); wet.connect(master);
+      master.connect(ctx.destination); chimeBus = lp;
+    }
+    const t0 = ctx.currentTime + .01;
+    /* E5 then B5 (a perfect fifth): a bell-like tone with soft overtones and a long gentle fade */
+    [[659.25, 0, 1.0], [987.77, .085, 1.25]].forEach(([hz, at, len]) => {
+      const g = ctx.createGain(); g.gain.setValueAtTime(0, t0 + at);
+      g.gain.linearRampToValueAtTime(1, t0 + at + .018); g.gain.exponentialRampToValueAtTime(.0008, t0 + at + len);
+      g.connect(chimeBus);
+      [[1, 1], [2.01, .16], [3.98, .05]].forEach(([mul, amp]) => {
+        const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; o.frequency.value = hz * mul; og.gain.value = amp;
+        o.connect(og); og.connect(g); o.start(t0 + at); o.stop(t0 + at + len + .05);
+      });
     });
   } catch (e) {}
 }
-
 /* ---------- swipe up / down on the apps: next / previous page ---------- */
 (() => {
   let y0 = null, x0 = 0, t0 = 0, multi = false;
@@ -1179,6 +1249,7 @@ function launchSound() {
 /* ---------- screens: Reelio stats  ·  Home  ·  Touchpad (switcher at the top, or three-finger swipes) ---------- */
 let screen = 'home';
 function goScreen(s) {
+  if (editing && s !== 'home') exitEdit();
   if (s === 'pad' && PREVIEW) { toast('Preview — try it on the tablet'); return; }
   screen = s; padOpen = s === 'pad';
   $('pad').classList.toggle('open', s === 'pad'); if (s !== 'pad') { $('pad').classList.remove('typing'); $('padType').classList.remove('on'); $('typeIn').blur(); mouse('up', { button: 'left' }); $('padL').classList.remove('on'); }
@@ -1188,7 +1259,7 @@ function goScreen(s) {
   tilesReadyAt = Date.now() + 600; poke();
 }
 openPad = () => goScreen('pad'); closePad = () => goScreen('home');
-$('padBtn').onclick = () => goScreen('pad'); $('padHome').onclick = () => goScreen('home'); $('statsHome').onclick = () => goScreen('home');
+$('editDone').onclick = exitEdit; $('padHome').onclick = () => goScreen('home'); $('statsHome').onclick = () => goScreen('home');
 $('switcher').querySelectorAll('button').forEach(b => b.onclick = () => goScreen(b.dataset.v));
 /* three fingers: swipe LEFT -> move one screen right (Reelio -> Home -> Touchpad); swipe RIGHT -> the other way.
    Touch events, so it also works on top of the app buttons. */
@@ -1219,7 +1290,7 @@ function countUp(el, to) {
   requestAnimationFrame(step);
 }
 function showAgency(m) {
-  $('agName').textContent = (m.name || 'Reelio').toUpperCase(); $('agSite').textContent = m.site || '';
+  $('agSite').textContent = m.site || '';
   countUp($('agWeek'), m.visits_week || 0); $('agToday').textContent = fmt(m.visits_today || 0);
   const prev = m.visits_prev_week || 0, ch = prev ? Math.round(((m.visits_week || 0) - prev) / prev * 100) : null;
   $('agWeekCmp').innerHTML = ch === null ? 'this week' : '<span class="' + (ch >= 0 ? 'up' : 'down') + '" style="color:#fff">' + (ch >= 0 ? '▲ ' : '▼ ') + Math.abs(ch) + '%</span> vs last week';
@@ -1229,7 +1300,7 @@ function showAgency(m) {
   $('agFolSub').innerHTML = '@' + esc(m.instagram || '') + (m.followers_week ? ' · <span class="' + (m.followers_week > 0 ? 'up' : 'down') + '">' + (m.followers_week > 0 ? '+' : '') + m.followers_week + ' this week</span>' : '');
   const pct = m.followers_goal ? Math.min(100, Math.round((m.followers || 0) / m.followers_goal * 100)) : 0;
   $('agRing').style.setProperty('--p', pct); $('agRing').dataset.l = pct + '%';
-  countUp($('agMsg'), m.messages || 0); $('agMsgSub').textContent = m.messages_unread ? m.messages_unread + ' waiting for a reply' : 'enquiries';
+  countUp($('agMsg'), m.messages || 0); $('agMsgSub').textContent = [m.messages_week ? m.messages_week + ' new this week' : '', m.messages_unread ? m.messages_unread + ' waiting for a reply' : ''].filter(Boolean).join(' · ') || 'Instagram chats';
   countUp($('agLeads'), m.leads || 0);
   const p = m.pipeline || {}, tot = Math.max(1, (p.new || 0) + (p.talking || 0) + (p.proposal || 0) + (p.won || 0));
   [...$('agPipe').children].forEach((el, i) => el.style.width = ([p.new, p.talking, p.proposal, p.won][i] || 0) / tot * 100 + '%');
@@ -1375,7 +1446,7 @@ function tick() {
   lastMin = d.getMinutes();
   const h = d.getHours(), h24 = !!UI.clock_24h;
   const hh = h24 ? String(h).padStart(2, '0') : String(h % 12 || 12);
-  $('hm').innerHTML = hh + '<span class="colon">:</span>' + String(d.getMinutes()).padStart(2, '0');
+  $('hm').innerHTML = hh + '<span class="colon"><i></i><i></i></span>' + String(d.getMinutes()).padStart(2, '0');
   $('ampm').textContent = h24 ? '' : (h < 12 ? 'AM' : 'PM');
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   $('date').textContent = days[d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();

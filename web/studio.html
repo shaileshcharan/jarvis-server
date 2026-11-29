@@ -144,7 +144,7 @@ aside { position: sticky; top: 0; height: 100vh; border-left: 1px solid var(--li
       <p class="lede">Every change saves instantly and appears on the tablet within a second. The preview on the right shows exactly what the tablet shows.</p>
       <div class="grid">
         <div class="field" style="grid-column:1/-1"><span class="mono">Interface style</span>
-          <div class="seg" data-ui="skin"><button data-v="editorial">Editorial</button><button data-v="glass">Glass</button><button data-v="aurora">Aurora</button><button data-v="paper">Paper</button><button data-v="midnight">Midnight</button><button data-v="bold">Bold</button></div>
+          <div class="seg" data-ui="skin"><button data-v="editorial">Editorial</button><button data-v="glass">Glass</button><button data-v="aurora">Aurora</button><button data-v="sunset">Sunset</button><button data-v="ocean">Ocean</button><button data-v="berry">Berry</button></div>
           <span class="hint">The whole look of the tablet. Also on the tablet: tap the colour box (top right) → Interface.</span></div>
         <div class="field"><span class="mono">Theme</span>
           <div class="seg" data-ui="theme"><button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="auto">Auto</button></div>
@@ -218,6 +218,7 @@ aside { position: sticky; top: 0; height: 100vh; border-left: 1px solid var(--li
         <div class="field"><span class="mono">Follower goal</span><input type="number" min="0" data-ag="followers_goal"></div>
         <div class="field"><span class="mono">Instagram handle</span><input type="text" data-ag="instagram" maxlength="40"></div>
         <div class="field"><span class="mono">Messages / enquiries</span><input type="number" min="0" data-ag="messages"></div>
+        <div class="field"><span class="mono">New chats this week</span><input type="number" min="0" data-ag="messages_week"></div>
         <div class="field"><span class="mono">Waiting for a reply</span><input type="number" min="0" data-ag="messages_unread"></div>
         <div class="field"><span class="mono">Potential leads</span><input type="number" min="0" data-ag="leads"></div>
         <div class="field"><span class="mono">Active projects</span><input type="number" min="0" data-ag="projects"></div>
@@ -291,7 +292,7 @@ function renderLeads() {
   (AG.lead_list || []).forEach((l, i) => {
     const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px';
     row.innerHTML = '<input type="text" placeholder="Name / brand" maxlength="60"><input type="text" placeholder="From (Instagram…)" maxlength="60">' +
-      '<select><option>new</option><option>talking</option><option>proposal</option><option>won</option><option>lost</option></select><button class="mini">Remove</button>';
+      '<select><option>new</option><option>talking</option><option>proposal</option><option>won</option><option>earlier</option><option>lost</option></select><button class="mini">Remove</button>';
     const [n, fr, st, rm] = row.children; n.value = l.name || ''; fr.value = l.from || ''; st.value = l.stage || 'new';
     n.oninput = () => { l.name = n.value; saveAgency(); }; fr.oninput = () => { l.from = fr.value; saveAgency(); };
     st.onchange = () => { l.stage = st.value; saveAgency(); }; rm.onclick = () => { AG.lead_list.splice(i, 1); renderLeads(); saveAgency(); };
