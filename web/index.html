@@ -684,7 +684,7 @@ html.on-stats .switcher button.on { background: #e11d2e; color: #fff; }
 .leadl div i { width: 26px; height: 26px; border-radius: 50%; flex: none; background: linear-gradient(135deg, #ff6b75, #e11d2e); color: #fff;
   font: 700 11px/26px var(--sans); text-align: center; font-style: normal; }
 .leadl div span { color: #a3313b; font-size: 11.5px; margin-left: auto; padding-left: 8px; }
-.sfoot { display: flex; justify-content: space-between; font: 500 11px var(--mono); letter-spacing: 1px; color: #a3313b; text-transform: uppercase; }html.picker-open .switcher { opacity: 0; pointer-events: none; }
+.sfoot { display: flex; justify-content: space-between; font: 500 11px var(--mono); letter-spacing: 1px; color: #a3313b; text-transform: uppercase; }html.picker-open .switcher, html.ytm-open .switcher { opacity: 0; pointer-events: none; }
 .cmenu { z-index: 90 !important; }
 /* rearranging apps */
 @keyframes wig { 0% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg) translateY(-1px); } 100% { transform: rotate(-1.6deg); } }
@@ -1587,10 +1587,10 @@ function loadMusic(q) {
   send(q ? { type: 'music_search', q } : { type: 'music_home' });
 }
 function openYTM() {
-  $('ytm').classList.add('open');
+  $('ytm').classList.add('open'); document.documentElement.classList.add('ytm-open');
   if (!$('ybody').children.length || $('ybody').dataset.stale) { loadMusic(''); $('ybody').dataset.stale = ''; }
 }
-function closeYTM() { $('ytm').classList.remove('open'); $('yq').blur(); }
+function closeYTM() { $('ytm').classList.remove('open'); document.documentElement.classList.remove('ytm-open'); $('yq').blur(); }
 $('browse').onclick = openYTM; $('yclose').onclick = closeYTM;
 $('ysearch').onsubmit = e => { e.preventDefault(); const q = $('yq').value.trim(); if (!q) return;
   document.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); $('yq').blur(); loadMusic(q); };
