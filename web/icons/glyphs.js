@@ -4,7 +4,7 @@
   var G = function (p) { return '<svg viewBox="0 0 24 24" ' + L + '>' + p + '</svg>'; };
   window.JARVIS_BRANDS = ['youtube', 'youtubemusic', 'chrome', 'whatsapp', 'instagram', 'reelio', 'spotify', 'gmail',
     'netflix', 'primevideo', 'google', 'googlemaps', 'googledrive', 'facebook', 'x', 'telegram', 'discord', 'github',
-    'amazon', 'notion', 'figma', 'canva', 'zoom'];
+    'amazon', 'notion', 'figma', 'canva', 'zoom', 'outlook', 'ytmp3', 'camu'];
   window.JARVIS_GLYPHS = {
     desktop: G('<rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20h7M12 16.5V20"/>'),
     voldown: G('<path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M16 12h5"/>'),
