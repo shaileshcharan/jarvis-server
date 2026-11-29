@@ -129,7 +129,8 @@ aside { position: sticky; top: 0; height: 100vh; border-left: 1px solid var(--li
     <a href="#look" class="on"><em>01</em>Look &amp; feel</a>
     <a href="#deck"><em>02</em>Deck buttons</a>
     <a href="#voice"><em>03</em>Voice &amp; AI</a>
-    <a href="#about"><em>04</em>Connection</a>
+    <a href="#agency"><em>04</em>Reelio stats</a>
+    <a href="#about"><em>05</em>Connection</a>
     <div class="navfoot">
       <span class="save mono" id="save"><i></i><span>Loading</span></span>
       <div class="seg" id="studioTheme"><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
@@ -207,8 +208,35 @@ aside { position: sticky; top: 0; height: 100vh; border-left: 1px solid var(--li
       </div>
     </section>
 
+    <section id="agency">
+      <div class="mono">04 — Reelio stats</div>
+      <h2>Your agency, at a glance.</h2>
+      <p class="lede">These numbers show on the tablet's red Reelio screen (three-finger swipe right, or "Reelio" at the top). Changes appear instantly. Website visitors count by themselves once the tracker below is on your site.</p>
+      <div class="grid">
+        <div class="field"><span class="mono">Instagram followers</span><input type="number" min="0" data-ag="followers"></div>
+        <div class="field"><span class="mono">New followers this week</span><input type="number" data-ag="followers_week"></div>
+        <div class="field"><span class="mono">Follower goal</span><input type="number" min="0" data-ag="followers_goal"></div>
+        <div class="field"><span class="mono">Instagram handle</span><input type="text" data-ag="instagram" maxlength="40"></div>
+        <div class="field"><span class="mono">Messages / enquiries</span><input type="number" min="0" data-ag="messages"></div>
+        <div class="field"><span class="mono">Waiting for a reply</span><input type="number" min="0" data-ag="messages_unread"></div>
+        <div class="field"><span class="mono">Potential leads</span><input type="number" min="0" data-ag="leads"></div>
+        <div class="field"><span class="mono">Active projects</span><input type="number" min="0" data-ag="projects"></div>
+        <div class="field"><span class="mono">Leads: new</span><input type="number" min="0" data-pipe="new"></div>
+        <div class="field"><span class="mono">Leads: talking</span><input type="number" min="0" data-pipe="talking"></div>
+        <div class="field"><span class="mono">Leads: proposal sent</span><input type="number" min="0" data-pipe="proposal"></div>
+        <div class="field"><span class="mono">Leads: won</span><input type="number" min="0" data-pipe="won"></div>
+        <div class="field"><span class="mono">This month's revenue (optional)</span><input type="text" data-ag="revenue" maxlength="30" placeholder="₹1,20,000"></div>
+        <div class="field"><span class="mono">Website</span><input type="text" data-ag="site" maxlength="40"></div>
+      </div>
+      <div class="mono" style="margin:22px 0 8px">Latest leads (top 5 show on the tablet)</div>
+      <div id="leadRows" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button class="mini" id="addLead" style="margin-top:10px">+ Add a lead</button>
+      <div class="mono" style="margin:26px 0 8px">Count website visitors automatically</div>
+      <p class="hint" style="color:var(--mute);font-size:13px;margin:0 0 8px">Paste this one line just before &lt;/body&gt; on reelio.agency (in your site builder's "custom code / footer" box). Each visitor is counted once per 30 minutes.</p>
+      <input type="text" id="trackSnippet" readonly style="width:100%;font-family:var(--mono);font-size:12px" onclick="this.select()">
+    </section>
     <section id="about">
-      <div class="mono">04 — Connection</div>
+      <div class="mono">05 — Connection</div>
       <h2>Behind the scenes.</h2>
       <p class="lede">Plug the tablet into the laptop and Jarvis opens on it automatically. This Studio only works on this laptop; nobody else on your Wi-Fi can open it.</p>
       <label class="toggle" style="margin-bottom:12px"><span>Keep working over Wi-Fi when unplugged<br><span class="hint" style="color:var(--mute);font-size:12.5px">Tablet and laptop must be on the same Wi-Fi. Plugging in still opens Jarvis automatically.</span></span><input type="checkbox" data-set="wifi_mode"><span class="k"></span></label>
@@ -249,6 +277,37 @@ const SHORT = { desktop: 'Show desktop', new_tab: 'New tab', close_tab: 'Close t
   close_window: 'Close window', screenshot: 'Screenshot', lock: 'Lock laptop' };
 const MEDIA = { volume_up: 'Volume up', volume_down: 'Volume down', mute: 'Mute', pause: 'Pause', play: 'Play / resume', next: 'Next song', previous: 'Previous song' };
 
+/* ---------- Reelio stats ---------- */
+let AG = null, agT = null;
+async function loadAgency() {
+  AG = await (await fetch(api('/api/agency'))).json();
+  document.querySelectorAll('[data-ag]').forEach(el => { el.value = AG[el.dataset.ag] ?? ''; el.oninput = () => { AG[el.dataset.ag] = el.type === 'number' ? +el.value : el.value; saveAgency(); }; });
+  document.querySelectorAll('[data-pipe]').forEach(el => { el.value = (AG.pipeline || {})[el.dataset.pipe] ?? 0; el.oninput = () => { AG.pipeline[el.dataset.pipe] = +el.value; saveAgency(); }; });
+  renderLeads();
+  $('trackSnippet').value = '<img src="' + location.origin + '/hit.gif" width="1" height="1" alt="" style="position:absolute;left:-9999px">';
+}
+function renderLeads() {
+  const box = $('leadRows'); box.innerHTML = '';
+  (AG.lead_list || []).forEach((l, i) => {
+    const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px';
+    row.innerHTML = '<input type="text" placeholder="Name / brand" maxlength="60"><input type="text" placeholder="From (Instagram…)" maxlength="60">' +
+      '<select><option>new</option><option>talking</option><option>proposal</option><option>won</option><option>lost</option></select><button class="mini">Remove</button>';
+    const [n, fr, st, rm] = row.children; n.value = l.name || ''; fr.value = l.from || ''; st.value = l.stage || 'new';
+    n.oninput = () => { l.name = n.value; saveAgency(); }; fr.oninput = () => { l.from = fr.value; saveAgency(); };
+    st.onchange = () => { l.stage = st.value; saveAgency(); }; rm.onclick = () => { AG.lead_list.splice(i, 1); renderLeads(); saveAgency(); };
+    box.appendChild(row);
+  });
+}
+$('addLead').onclick = () => { (AG.lead_list = AG.lead_list || []).unshift({ name: '', from: '', stage: 'new' }); renderLeads(); $('leadRows').querySelector('input').focus(); };
+function saveAgency() {
+  setSave('busy', 'Saving…'); clearTimeout(agT);
+  agT = setTimeout(async () => {
+    const body = { ...AG, lead_list: (AG.lead_list || []).filter(l => (l.name || '').trim()) };
+    try { await fetch(api('/api/agency'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); setSave('', 'Saved · live'); }
+    catch (e) { setSave('err', 'Not saved'); }
+  }, 500);
+}
+loadAgency().catch(() => {});
 function toast(t) { $('toast').textContent = t; $('toast').classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('show'), 1800); }
 function setSave(state, text) { $('save').className = 'save mono ' + state; $('save').lastChild.textContent = text; }
 
@@ -394,7 +453,7 @@ function renderTiles() {
     row.appendChild(acts);
     box.appendChild(row);
   });
-  $('add').style.display = S.deck.length >= 12 ? 'none' : '';
+  $('add').style.display = S.deck.length >= 16 ? 'none' : '';
 }
 $('add').onclick = () => { S.deck.push({ label: 'New button', icon: 'globe', do: 'url:https://' }); renderTiles(); queueSave();
   const rows = document.querySelectorAll('.trow'); const last = rows[rows.length - 1]; last.scrollIntoView({ behavior: 'smooth', block: 'center' }); last.querySelector('input').select(); };
