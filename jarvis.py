@@ -1165,7 +1165,7 @@ EXTRA_TILES = [
 ]
 UI_DEFAULTS = {
     "theme": "dark",            # dark | light | auto (light in the day, dark at night)
-    "skin": "editorial",        # whole-interface style: editorial | glass | aurora | paper | midnight | bold
+    "skin": "editorial",        # whole-interface style: editorial | glass | aurora | sunset | ocean | berry
     "accent": "#ff2a00",
     "clock_color": "",          # empty = same as the text colour
     "clock_style": "dot",       # dot | thin | serif
@@ -1192,7 +1192,7 @@ def tablet_settable(key, value) -> bool:
             or (key == "skin" and value in SKINS))
 
 
-SKINS = ("editorial", "glass", "aurora", "paper", "midnight", "bold")   # whole-interface styles (colour box → Interface)
+SKINS = ("editorial", "glass", "aurora", "sunset", "ocean", "berry")   # whole-interface styles (colour box → Interface)
 
 
 def save_config():
@@ -1454,6 +1454,13 @@ async def ws_handler(request):
                     a[f] = max(0, int(a.get(f, 0)) + (1 if int(d.get("delta", 1)) > 0 else -1))
                     a["updated"] = time.time(); CFG["agency"] = a; save_config()
                     await push_agency()
+                elif d.get("type") == "deck_order" and isinstance(d.get("order"), list):   # apps rearranged on the tablet
+                    deck = CFG.get("deck", [])
+                    order = [int(x) for x in d["order"] if isinstance(x, (int, float))]
+                    if sorted(order) == list(range(len(deck))):
+                        CFG["deck"] = [deck[n] for n in order]
+                        save_config()
+                        await push_config()
                 elif d.get("type") == "tile_close" and CLOUD:
                     asyncio.create_task(tile_tabs(int(d.get("i", -1)), s))
                 elif d.get("type") == "tabs_close" and CLOUD and isinstance(d.get("titles"), list):
@@ -2028,7 +2035,7 @@ async def warm_up_brain():
 AGENCY_DEFAULTS = {
     "name": "Reelio", "site": "reelio.agency", "instagram": "reelio.agency",
     "followers": 0, "followers_goal": 10000, "followers_week": 0,     # Instagram (typed in Studio)
-    "messages": 0, "messages_unread": 0,                              # DMs / enquiries
+    "messages": 0, "messages_unread": 0, "messages_week": 0,          # DMs / enquiries (Instagram via Composio)
     "leads": 0, "pipeline": {"new": 0, "talking": 0, "proposal": 0, "won": 0},
     "projects": 0, "revenue": "", "lead_list": [],                    # [{"name","from","stage","note"}]
     "visits": {},                                                     # {"2026-11-29": 12, ...} counted live
@@ -2088,7 +2095,7 @@ async def agency_save(request):
     _studio_local(request)
     body = await request.json()
     a = agency()
-    for k in ("followers", "followers_goal", "followers_week", "messages", "messages_unread", "leads", "projects"):
+    for k in ("followers", "followers_goal", "followers_week", "messages", "messages_unread", "messages_week", "leads", "projects"):
         if k in body:
             try:
                 a[k] = max(0, int(body[k]))
