@@ -5,6 +5,8 @@
   window.JARVIS_BRANDS = ['youtube', 'youtubemusic', 'chrome', 'whatsapp', 'instagram', 'reelio', 'spotify', 'gmail',
     'netflix', 'primevideo', 'google', 'googlemaps', 'googledrive', 'facebook', 'x', 'telegram', 'discord', 'github',
     'amazon', 'notion', 'figma', 'canva', 'zoom', 'outlook', 'ytmp3', 'camu'];
+  /* official logos taken from each website (PNG) */
+  window.JARVIS_PNG = ['gmail', 'googledrive', 'outlook', 'ytmp3'];
   window.JARVIS_GLYPHS = {
     desktop: G('<rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20h7M12 16.5V20"/>'),
     voldown: G('<path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M16 12h5"/>'),
@@ -27,7 +29,7 @@
   };
   /* returns inner HTML for an icon id: brand logo, uploaded image, line glyph, or the label's first letter */
   window.jarvisIcon = function (icon) {
-    if (window.JARVIS_BRANDS.indexOf(icon) >= 0) return '<img alt="" src="/icons/' + icon + '.svg">';
+    if (window.JARVIS_BRANDS.indexOf(icon) >= 0) return '<img alt="" src="/icons/' + icon + (window.JARVIS_PNG.indexOf(icon) >= 0 ? '.png' : '.svg') + '">';
     if (/^custom-[\w.-]+$/.test(icon || '')) return '<img alt="" src="/icons/' + icon + '">';
     if (window.JARVIS_GLYPHS[icon]) return window.JARVIS_GLYPHS[icon];
     return '<span class="letter"></span>';
