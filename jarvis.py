@@ -110,7 +110,36 @@ def clean_transcript(text: str) -> str:
     words = re.findall(r"[a-z']+", text.lower())
     if len(words) >= 3 and len(set(words)) == 1:  # noise misheard as "five, five, five..."
         return ""
+    return fix_words(text)
+
+
+# Words Whisper often mishears for the names you use (sound-alike -> right word).
+FIXES = [
+    (r"\b(charge|chad|chat|char|jet|chair|shad)[\s-]?(g\.?\s?p\.?\s?t|g\.?\s?b\.?\s?t|gbd|gpd|gpt)\b", "ChatGPT"),
+    (r"\bchat\s?g\s?p\s?t\b", "ChatGPT"),
+    (r"\b(ask|open|tell|use)\s+(cloud|clod|claud|clawed|klaud)\b", r"\1 Claude"),
+    (r"\b(cloud|claud)\s+(ai|dot ai)\b", "Claude AI"),
+    (r"\b(really\s?o|rilio|reeli\s?o|realio|rillio|relio|reel\s?io)\b", "Reelio"),
+    (r"\b(what'?s\s?app|watts\s?app|wats\s?app)\b", "WhatsApp"),
+    (r"\byou\s?tube\s?music\b", "YouTube Music"),
+    (r"\b(jar\s?vis|jervis|javis|jarvas|jarves)\b", "Jarvis"),
+    (r"^(\W*(?:hey|ok|okay|hi|hello)?\W*)(travis|service|jarvie|jarvy)\b", r"\1Jarvis"),   # only as the first word
+    (r"\binsta\s?gram\b", "Instagram"),
+]
+
+
+def fix_words(text: str) -> str:
+    for pat, rep in FIXES:
+        text = re.sub(pat, rep, text, flags=re.I)
     return text
+
+
+def speech_hint() -> str:
+    """A short example sentence with the names you use, so Whisper spells them right."""
+    names = [t.get("label", "") for t in CFG.get("deck", []) if t.get("label")][:10]
+    w = WAKE.capitalize()
+    return (f"{w}, open ChatGPT. {w}, ask Claude. {w}, play music on YouTube Music. "
+            f"Open {', '.join(names)}. WhatsApp, Instagram, Reelio, Chrome, Spotify, Gmail.")[:600]
 
 
 async def groq_transcribe(pcm16: bytes) -> str:
@@ -118,7 +147,12 @@ async def groq_transcribe(pcm16: bytes) -> str:
     import io
     import wave
     audio = np.frombuffer(pcm16, dtype=np.int16).astype(np.float32)
-    peak = float(np.max(np.abs(audio))) if audio.size else 0.0
+    if audio.size > 1:
+        audio = audio - float(np.mean(audio))                    # remove DC offset
+        hp = np.empty_like(audio); hp[0] = audio[0]; a = 0.97     # gentle high-pass: cuts hum/rumble below ~80 Hz
+        hp[1:] = audio[1:] - a * audio[:-1]
+        audio = 0.6 * audio + 0.4 * hp                            # keeps warmth, adds clarity to consonants
+    peak = float(np.percentile(np.abs(audio), 99.9)) if audio.size else 0.0
     if 100 < peak < 16000:  # the Fire's mic is quiet: raise soft speech to a normal level
         audio = audio * min(20000 / peak, 12.0)
     buf = io.BytesIO()
@@ -129,10 +163,11 @@ async def groq_transcribe(pcm16: bytes) -> str:
         w.writeframes(np.clip(audio, -32768, 32767).astype(np.int16).tobytes())
     form = aiohttp.FormData()
     form.add_field("file", buf.getvalue(), filename="speech.wav", content_type="audio/wav")
-    form.add_field("model", os.environ.get("GROQ_MODEL", "whisper-large-v3-turbo"))
+    form.add_field("model", os.environ.get("GROQ_MODEL", "whisper-large-v3"))   # the most accurate Whisper
     form.add_field("language", "en")
+    form.add_field("temperature", "0")
     form.add_field("response_format", "json")
-    form.add_field("prompt", f"{WAKE.capitalize()}, open Chrome. {WAKE.capitalize()}, play some music.")
+    form.add_field("prompt", speech_hint())
     async with aiohttp.ClientSession() as s:
         async with s.post("https://api.groq.com/openai/v1/audio/transcriptions", data=form,
                           headers={"Authorization": "Bearer " + os.environ.get("GROQ_API_KEY", "")},
@@ -1084,7 +1119,7 @@ DEFAULT_DECK = [
 ]
 UI_DEFAULTS = {
     "theme": "dark",            # dark | light | auto (light in the day, dark at night)
-    "skin": "editorial",        # whole-interface style: editorial | glass | neon | soft | terminal
+    "skin": "editorial",        # whole-interface style: editorial | glass | aurora | paper | midnight | bold
     "accent": "#ff2a00",
     "clock_color": "",          # empty = same as the text colour
     "clock_style": "dot",       # dot | thin | serif
@@ -1099,9 +1134,7 @@ UI_DEFAULTS = {
     "brand_font": "default",    # the "Jarvis / subtitle" lettering (long-press it on the tablet)
 }
 CLOCK_STYLES = ("dot", "thin", "serif", "bold", "mono", "outline", "pixel", "round", "gradient")
-BRAND_FONTS = ("default", "monoton", "bungee-shade", "nabla", "honk", "rubik-glitch", "press-start", "permanent-marker",
-               "pacifico", "orbitron", "audiowide", "faster-one", "creepster", "rubik-wet-paint", "zen-dots",
-               "major-mono", "bungee-spice", "rampart")
+BRAND_FONTS = ("default", "audiowide", "unbounded", "syne", "bricolage", "dela-gothic", "bagel", "rubik-mono", "michroma", "climate-crisis", "tilt-warp", "righteous", "space-grotesk", "instrument")
 
 
 def tablet_settable(key, value) -> bool:
@@ -1113,7 +1146,7 @@ def tablet_settable(key, value) -> bool:
             or (key == "skin" and value in SKINS))
 
 
-SKINS = ("editorial", "glass", "neon", "soft", "terminal")   # whole-interface styles (colour box → Interface)
+SKINS = ("editorial", "glass", "aurora", "paper", "midnight", "bold")   # whole-interface styles (colour box → Interface)
 
 
 def save_config():
@@ -1170,7 +1203,8 @@ def _panel_of(t: dict) -> str:
 
 
 def ui_payload() -> dict:
-    deck = [{"label": t.get("label", ""), "icon": t.get("icon", ""), "panel": _panel_of(t)} for t in CFG.get("deck", [])]
+    deck = [{"label": t.get("label", ""), "icon": t.get("icon", ""), "panel": _panel_of(t),
+             "closable": CLOUD and tile_tab_words(t) is not None and not _panel_of(t)} for t in CFG.get("deck", [])]
     name = str(CFG.get("user_name") or "").strip()
     out = {"ui": CFG["ui"], "deck": deck, "name": "" if name.lower() in ("none", "null") else name}
     if CLOUD:   # the tablet keeps a copy, so a server restart never loses your settings
@@ -1206,6 +1240,43 @@ async def push_config():
                 else await s.send(type="config", **ui_payload())
         except Exception:
             pass
+
+
+def tile_tab_words(t: dict) -> str | None:
+    """Words that identify a button's Chrome tabs by their title (None = this button has no tabs to close)."""
+    kind, _, arg = t.get("do", "").partition(":")
+    if kind == "app" and arg.lower() in ("chrome", "google chrome", "browser"):
+        return ""                                   # the Chrome button: every tab
+    if kind == "url" and arg:
+        host = urllib.parse.urlparse(arg if "://" in arg else "https://" + arg).hostname or ""
+        core = re.sub(r"^(www|m|web|music)\.", "", host).split(".")[0]
+        words = {core, t.get("label", "").split()[0].lower() if t.get("label") else ""}
+        if "music.youtube" in host:
+            words = {"youtube music"}
+        return " ".join(w for w in words if len(w) > 2)
+    return None
+
+
+async def tile_tabs(i: int, sess):
+    """× on a button: close the Chrome tab it opened; if there are several, let you pick which."""
+    deck = CFG.get("deck", [])
+    if not 0 <= i < len(deck) or tile_tab_words(deck[i]) is None:
+        return
+    label, words = deck[i].get("label", ""), tile_tab_words(deck[i])
+    try:
+        titles = await HELPER.call("chrome_tabs", match=words)
+    except LaptopOffline:
+        await sess.send(type="toast", text="Start Jarvis Helper on the laptop first"); return
+    except Exception as e:
+        log.info("Tabs: %s", e); await sess.send(type="toast", text="Couldn't read Chrome's tabs"); return
+    titles = [str(x) for x in (titles or []) if x][:30]
+    if not titles:
+        await sess.send(type="toast", text=f"No {label} tabs open")
+    elif len(titles) == 1:
+        n = await HELPER.call("close_tabs", titles=titles)
+        await sess.send(type="toast", text=f"Closed {titles[0][:40]}" if n else "Couldn't close it")
+    else:
+        await sess.send(type="tabs_list", label=label, titles=titles)
 
 
 async def run_tile(i: int, sess=None) -> str:
@@ -1314,6 +1385,24 @@ async def ws_handler(request):
                     CFG["ui"][d["key"]] = d["value"]  # theme button / long-press clock styles on the tablet
                     save_config()
                     await push_config()
+                elif d.get("type") == "tile_close" and CLOUD:
+                    asyncio.create_task(tile_tabs(int(d.get("i", -1)), s))
+                elif d.get("type") == "tabs_close" and CLOUD and isinstance(d.get("titles"), list):
+                    async def _close(titles=[str(x) for x in d["titles"]][:30], sess=s):
+                        try:
+                            n = await HELPER.call("close_tabs", titles=titles)
+                            await sess.send(type="toast", text=f"Closed {n} tab{'s' if n != 1 else ''}")
+                        except Exception:
+                            await sess.send(type="toast", text="Couldn't close the tabs")
+                    asyncio.create_task(_close())
+                elif d.get("type") == "keys" and CLOUD:      # typing from the touchpad screen
+                    txt, key = str(d.get("text", ""))[:500], str(d.get("key", ""))
+                    if txt:
+                        asyncio.create_task(HELPER.fire("type_text", text=txt))
+                    elif key == "enter":
+                        asyncio.create_task(HELPER.fire("press_enter"))
+                    elif key in ("backspace", "esc", "tab", "left", "right", "up", "down"):
+                        asyncio.create_task(HELPER.fire("key", name=key))
                 elif d.get("type") == "mouse" and CLOUD:      # the touchpad screen
                     act = str(d.get("op", ""))
                     if act in ("move", "click", "scroll", "down", "up"):
