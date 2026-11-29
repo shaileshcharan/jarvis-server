@@ -42,7 +42,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--sans); overf
 body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 30; opacity: var(--grain); mix-blend-mode: var(--blend);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 html.nograin body::after { display: none; }
-.mono { font-family: var(--mono); font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--mute); }
+.mono { font-family: var(--label, var(--mono)); font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--mute); }
 button { font: inherit; }
 
 /* ---------- frame ---------- */
@@ -501,6 +501,62 @@ html body .cm-opt .hm { font-family: Doto, var(--mono); font-weight: 600; letter
   .greet { font-size: 19px; margin-top: 8px; } .wave { height: 26px; } .reply { font-size: 15px; }
   .tile .logo { width: 48px; height: 48px; }
 }
+.bot { touch-action: manipulation; }
+
+/* ======================= interface styles (colour box → Interface) =======================
+   Fire 7 friendly: colours, borders, radii and static shadows only — no blur. */
+/* Glass: frosted-looking gradient cards, big rounded corners */
+html.skin-glass { --bg: #0b1020; --panel: rgba(255,255,255,.06); --panel-2: rgba(255,255,255,.09); --line: rgba(255,255,255,.10); --line-2: rgba(255,255,255,.18); }
+html.skin-glass body { background: radial-gradient(120% 90% at 10% 0%, #1d2a55 0%, transparent 55%), radial-gradient(90% 80% at 100% 100%, #3b1d55 0%, transparent 60%), #0b1020; }
+html.skin-glass .card, html.skin-glass .tile, html.skin-glass .vol, html.skin-glass .vb { background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); border-color: rgba(255,255,255,.16); border-radius: 22px; }
+html.skin-glass .sq { border-radius: 50%; background: rgba(255,255,255,.07); }
+html.skin-glass[data-theme="light"] { --bg: #e9eefb; --panel: rgba(255,255,255,.7); --ink: #141826; }
+html.skin-glass[data-theme="light"] body { background: radial-gradient(120% 90% at 10% 0%, #cfdcff 0%, transparent 55%), radial-gradient(90% 80% at 100% 100%, #f3d6ff 0%, transparent 60%), #e9eefb; }
+html.skin-glass[data-theme="light"] .card, html.skin-glass[data-theme="light"] .tile { background: linear-gradient(160deg, rgba(255,255,255,.95), rgba(255,255,255,.6)); }
+/* Neon: pure black, glowing accent outlines */
+html.skin-neon { --bg: #000; --panel: #050505; --panel-2: #0a0a0a; --line: rgba(255,255,255,.06); }
+html.skin-neon .card, html.skin-neon .tile, html.skin-neon .vol { border: 1px solid var(--accent); box-shadow: 0 0 0 1px var(--glow) inset, 0 0 14px var(--glow); border-radius: 6px; }
+html.skin-neon .hm { text-shadow: 0 0 18px var(--glow); }
+html.skin-neon .tile .name, html.skin-neon .greet { color: var(--accent); }
+html.skin-neon .top { border-bottom-color: var(--accent); }
+/* Soft: calm, pastel, very round and roomy */
+html.skin-soft { --bg: #f4efe9; --panel: #fffaf4; --panel-2: #fbf3ea; --ink: #3a2f2a; --mute: #8f8078; --faint: #cdbfb4; --line: rgba(58,47,42,.06); --line-2: rgba(58,47,42,.12); }
+html.skin-soft[data-theme="dark"] { --bg: #1f1b22; --panel: #2a2530; --panel-2: #312b38; --ink: #f3e9ef; --mute: #a998a6; --line: rgba(255,255,255,.06); --line-2: rgba(255,255,255,.12); }
+html.skin-soft .card, html.skin-soft .tile, html.skin-soft .vol, html.skin-soft .vb { border-radius: 28px; border-color: transparent; box-shadow: 0 2px 4px rgba(0,0,0,.05), 0 10px 26px rgba(0,0,0,.08); }
+html.skin-soft .sq { border-radius: 50%; }
+html.skin-soft .tile .logo { border-radius: 50%; }
+/* Terminal: green-on-black hacker console */
+html.skin-terminal { --bg: #020a04; --panel: #031207; --panel-2: #041a0a; --ink: #39ff7a; --mute: #1fae4f; --faint: #11612b; --line: rgba(57,255,122,.14); --line-2: rgba(57,255,122,.28); --clock: #39ff7a; --sans: var(--mono); }
+html.skin-terminal .card, html.skin-terminal .tile, html.skin-terminal .vol, html.skin-terminal .vb, html.skin-terminal .sq { border-radius: 0; border-style: dashed; }
+html.skin-terminal .hm { font-family: Silkscreen, var(--mono); }
+html.skin-terminal .tile .logo { filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(4); }
+.cm-skin { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px !important; }
+.skin-ic { width: 56px; height: 36px; border-radius: 8px; border: 1px solid var(--line-2); display: block; }
+.skin-ic.s-editorial { background: linear-gradient(90deg, #0a0a0a 50%, #ff2a00 50% 56%, #121212 56%); border-radius: 6px; }
+.skin-ic.s-glass { background: radial-gradient(at 20% 10%, #3d5bd8, transparent 60%), radial-gradient(at 90% 90%, #9b4ad8, transparent 60%), #0b1020; border-radius: 14px; }
+.skin-ic.s-neon { background: #000; box-shadow: 0 0 0 2px var(--accent) inset, 0 0 10px var(--glow); }
+.skin-ic.s-soft { background: #fbf3ea; border-radius: 18px; box-shadow: 0 4px 10px rgba(0,0,0,.12); }
+.skin-ic.s-terminal { background: repeating-linear-gradient(0deg, #031207 0 4px, #062a12 4px 5px); border: 1px dashed #39ff7a; border-radius: 0; }
+
+/* ======================= touchpad screen ======================= */
+.pad { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; padding: 12px 16px 16px; gap: 12px;
+  transform: translateY(100%); transition: transform .35s var(--ease); }
+.pad.open { transform: none; }
+.pad .phead { display: flex; align-items: center; gap: 10px; }
+.pad .phead b { font-weight: 500; }
+.pad .home { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 20px;
+  border: 1px solid var(--line-2); background: var(--panel); color: var(--ink); font: 500 14px var(--sans); }
+.pad .home svg { width: 18px; height: 18px; }
+.surface { flex: 1; min-height: 0; border-radius: 18px; border: 1px solid var(--line-2); background: var(--panel); touch-action: none; position: relative; overflow: hidden;
+  background-image: radial-gradient(var(--line-2) 1px, transparent 1px); background-size: 22px 22px; }
+.surface .hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; pointer-events: none; }
+.surface .dotp { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: var(--hit); border: 1px solid var(--accent); pointer-events: none; opacity: 0; transition: opacity .2s; }
+.surface.touch .dotp { opacity: 1; }
+.pbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; height: 64px; }
+.pbtns button { border-radius: 16px; border: 1px solid var(--line-2); background: var(--panel); color: var(--ink); font: 500 14px var(--sans); touch-action: none; }
+.pbtns button:active, .pbtns button.on { border-color: var(--accent); background: var(--hit); }
+.sens { display: flex; align-items: center; gap: 10px; }
+.sens input { flex: 1; accent-color: var(--accent); }
 </style>
 </head>
 <body class="offline">
@@ -509,6 +565,7 @@ html body .cm-opt .hm { font-family: Doto, var(--mono); font-weight: 600; letter
     <div class="l mono"><b id="brand">Jarvis</b><span id="subtitle">/ OS 2</span></div>
     <div class="r">
       <span class="link mono" id="link"><i></i><span id="linkText">Connecting</span></span>
+      <button class="sq" id="padBtn" aria-label="Touchpad for the laptop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14.5h18M12 14.5V20"/></svg></button>
       <button class="sq swatch" id="swatch" aria-label="Theme and colour"><span class="mark"></span></button>
       <button class="sq" id="reload" aria-label="Reload Jarvis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5A8 8 0 1 1 17.7 6"/><path d="M20 4v5h-5"/></svg></button>
       <button class="sq" id="theme" aria-label="Light or dark theme">
@@ -610,6 +667,16 @@ html body .cm-opt .hm { font-family: Doto, var(--mono); font-weight: 600; letter
   <div class="ybody" id="ybody"></div>
 </div>
 
+<div class="pad" id="pad">
+  <div class="phead">
+    <span class="mark"></span><b>Touchpad</b><span class="mono">controls the laptop cursor</span>
+    <div class="sens mono" style="margin-left:18px;min-width:180px">Speed <input type="range" id="padSpeed" min="1" max="6" step=".5" value="2.5"></div>
+    <button class="home" id="padHome" aria-label="Back to Jarvis home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>Home</button>
+  </div>
+  <div class="surface" id="surface"><span class="dotp" id="padDot"></span>
+    <div class="hint mono">1 finger: move · tap: click · 2 fingers: scroll · 2-finger tap: right-click · hold Left to drag</div></div>
+  <div class="pbtns"><button id="padL">Left</button><button id="padR">Right</button></div>
+</div>
 <div class="toast mono" id="toast"></div>
 <div class="cmenu" id="cmenu"><div class="cm-sheet"><div class="mono cm-head"><span id="cmTitle">Clock style</span><span>tap one</span></div><div class="cm-grid" id="cmGrid"></div></div></div>
 <div class="start" id="start"><h1>JARVIS</h1><div class="mono">Tap to begin<b></b></div></div>
@@ -620,7 +687,7 @@ const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const KEY = Q.get('k') || '', PREVIEW = Q.has('preview');
 let ws, ctx, stream, proc, analyser, fdata, speaking = false, paused = false, asleep = false, current = 'offline';
-let UI = {}, userName = '', lastMin = -1, micInfo = null;
+let UI = {}, userName = '', lastMin = -1, micInfo = null, tilesReadyAt = Date.now() + 2500, padOpen = false;
 /* the mic always starts ON; it only turns off when you tap the mic button (nothing is remembered between reloads) */
 const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
 
@@ -635,7 +702,11 @@ function renderDeck(deck) {
       window.jarvisIcon(t.icon) + '</div><span class="name"></span>';
     el.querySelector('.name').textContent = t.label;
     const letter = el.querySelector('.letter'); if (letter) letter.textContent = (t.label || '?').charAt(0);
-    el.addEventListener('click', () => {
+    /* only a real, deliberate tap on this tile launches it (no stray taps when the page opens or a finger slides) */
+    el.addEventListener('pointerdown', e => { el._pd = { t: Date.now(), x: e.clientX, y: e.clientY }; });
+    el.addEventListener('click', e => {
+      const pd = el._pd; el._pd = null;
+      if (!pd || Date.now() < tilesReadyAt || Date.now() - pd.t > 900 || Math.hypot(e.clientX - pd.x, e.clientY - pd.y) > 18 || padOpen) return;
       el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
       clearTimeout(el._hitT); el._hitT = setTimeout(() => el.classList.remove('hit'), 900); poke();
       if (t.panel === 'ytmusic') { openYTM(); return; }
@@ -677,6 +748,8 @@ function applyUI(ui) {
   root.style.setProperty('--ms', (UI.mascot_size || 100) / 100);
   setFont(UI.font || 'geist');
   if (typeof applyBrandFont === 'function') applyBrandFont();
+  [...root.classList].filter(c => c.startsWith('skin-')).forEach(c => root.classList.remove(c));
+  if (UI.skin && UI.skin !== 'editorial') root.classList.add('skin-' + UI.skin);
   root.classList.toggle('nograin', UI.grain === false);
   root.classList.toggle('no-greet', UI.show_greeting === false);
   root.classList.toggle('no-voice', UI.show_voice === false);
@@ -777,6 +850,9 @@ function applyBrandFont() {
   const key = UI.brand_font || 'default', el = document.querySelector('.top .l');
   el.style.fontFamily = brandFamily(key);
   el.classList.toggle('fancy', key !== 'default');
+  /* the small labels (date, Voice / Mic off, Apps · Tap to launch…) use the same font you picked */
+  if (key === 'default') document.documentElement.style.removeProperty('--label');
+  else document.documentElement.style.setProperty('--label', brandFamily(key));
 }
 onLongPress(document.querySelector('.top .l'), () => {
   const name = esc((UI.brand || 'Jarvis') + (UI.subtitle ? ' / ' + UI.subtitle : ''));
@@ -788,7 +864,11 @@ onLongPress(document.querySelector('.top .l'), () => {
 
 /* the colour box (top right): theme + accent colour */
 const ACCENTS = ['#ff2a00', '#ff8a00', '#f5c400', '#2fcf74', '#14b8a6', '#3d7bff', '#7c5cff', '#ec4899', '#9ad7ff', '#f2f1ec'];
+const SKINS = [['editorial', 'Editorial'], ['glass', 'Glass'], ['neon', 'Neon'], ['soft', 'Soft'], ['terminal', 'Terminal']];
 $('swatch').addEventListener('click', () => openPicker('Theme', [
+  { section: 'Interface' },
+  ...SKINS.map(([k, l]) => ({ on: (UI.skin || 'editorial') === k, cls: 'cm-skin',
+    html: '<span class="skin-ic s-' + k + '"></span><span class="mono">' + l + '</span>', pick: () => setUI('skin', k, l + ' interface') })),
   { section: 'Mode' },
   ...[['dark', 'Dark'], ['light', 'Light'], ['auto', 'Auto']].map(([k, l]) => ({ on: (UI.theme || 'dark') === k, cls: 'cm-mode',
     html: '<span class="mode-ic mode-' + k + '"></span><span class="mono">' + l + '</span>', pick: () => setUI('theme', k, l + ' theme') })),
@@ -803,6 +883,64 @@ onLongPress($('bot'), () => openPicker('Mascot colour', MASCOT_COLORS.map(c => (
   on: (UI.mascot_color || '') === c, cls: 'cm-dot',
   html: c ? '<span class="dot-c" style="background:' + c + '"></span>' : '<span class="dot-c dflt"></span><span class="mono">Default</span>',
   pick: () => setUI('mascot_color', c, 'New colour!') })), 5));
+
+/* ---------- touchpad: control the laptop cursor ---------- */
+function openPad() { if (PREVIEW) { toast('Preview — try it on the tablet'); return; } padOpen = true; $('pad').classList.add('open'); poke(); }
+function closePad() { padOpen = false; $('pad').classList.remove('open'); tilesReadyAt = Date.now() + 600; mouse('up', { button: 'left' }); $('padL').classList.remove('on'); }
+$('padBtn').onclick = openPad; $('padHome').onclick = closePad;
+const mouse = (op, extra) => send(Object.assign({ type: 'mouse', op }, extra || {}));
+try { const sp = localStorage.getItem('jarvis-pad-speed'); if (sp) $('padSpeed').value = sp; } catch (e) {}
+$('padSpeed').oninput = () => { try { localStorage.setItem('jarvis-pad-speed', $('padSpeed').value); } catch (e) {} };
+(() => {
+  const sf = $('surface'), pts = new Map();
+  let mdx = 0, mdy = 0, sdy = 0, sdx = 0, raf = 0, start = 0, moved = 0, maxPts = 0;
+  const flush = () => {
+    raf = 0;
+    if (Math.abs(mdx) >= 1 || Math.abs(mdy) >= 1) { mouse('move', { dx: Math.round(mdx), dy: Math.round(mdy) }); mdx -= Math.round(mdx); mdy -= Math.round(mdy); }
+    if (Math.abs(sdy) >= 40 || Math.abs(sdx) >= 40) { mouse('scroll', { dx: Math.round(sdx / 40) * 120, dy: Math.round(sdy / 40) * 120 }); sdx %= 40; sdy %= 40; }
+  };
+  const queue = () => { if (!raf) raf = setTimeout(flush, 33); };   // ~30 updates a second
+  sf.addEventListener('pointerdown', e => {
+    sf.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1) { start = Date.now(); moved = 0; maxPts = 1; } maxPts = Math.max(maxPts, pts.size);
+    const r = sf.getBoundingClientRect(); $('padDot').style.left = (e.clientX - r.left) + 'px'; $('padDot').style.top = (e.clientY - r.top) + 'px';
+    sf.classList.add('touch');
+  });
+  sf.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    const r = sf.getBoundingClientRect(); $('padDot').style.left = (e.clientX - r.left) + 'px'; $('padDot').style.top = (e.clientY - r.top) + 'px';
+    if (pts.size === 1) {
+      const sp = parseFloat($('padSpeed').value), v = Math.hypot(dx, dy), acc = 1 + Math.min(v / 12, 1.5);   // faster swipes go further
+      mdx += dx * sp * acc; mdy += dy * sp * acc;
+    } else if (pts.size === 2) { sdy += dy / 2; sdx += dx / 2; }
+    queue();
+  });
+  const up = e => {
+    if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+    if (pts.size) return;
+    sf.classList.remove('touch');
+    if (Date.now() - start < 260 && moved < 14) mouse('click', { button: maxPts >= 2 ? 'right' : 'left' });   // tap = click
+  };
+  sf.addEventListener('pointerup', up); sf.addEventListener('pointercancel', up);
+  /* Left: tap to click, hold to drag (press, move on the pad, release); Right: right-click */
+  let lDown = 0;
+  $('padL').addEventListener('pointerdown', e => { e.preventDefault(); lDown = Date.now(); mouse('down', { button: 'left' }); $('padL').classList.add('on'); });
+  const lUp = () => { if (!lDown) return; lDown = 0; mouse('up', { button: 'left' }); $('padL').classList.remove('on'); };
+  $('padL').addEventListener('pointerup', lUp); $('padL').addEventListener('pointercancel', lUp);
+  $('padR').addEventListener('click', () => mouse('click', { button: 'right' }));
+})();
+/* three fingers sliding anywhere on the home screen opens the touchpad */
+(() => {
+  const t = new Map(); let fired = false, sx = 0, sy = 0;
+  document.addEventListener('pointerdown', e => { if (padOpen) return; t.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (t.size === 3) { fired = false; sx = [...t.values()].reduce((a, p) => a + p.x, 0) / 3; sy = [...t.values()].reduce((a, p) => a + p.y, 0) / 3; } }, true);
+  document.addEventListener('pointermove', e => { const p = t.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
+    if (t.size >= 3 && !fired) { const cx = [...t.values()].reduce((a, p) => a + p.x, 0) / t.size, cy = [...t.values()].reduce((a, p) => a + p.y, 0) / t.size;
+      if (Math.hypot(cx - sx, cy - sy) > 60) { fired = true; tilesReadyAt = Date.now() + 800; openPad(); } } }, true);
+  const end = e => t.delete(e.pointerId);
+  document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+})();
 
 /* ---------- live transcript under the mic ---------- */
 let saidT = null;
@@ -855,17 +993,21 @@ function wander() {
 }
 function stopWalk() {
   if (!walking) return;
-  const now = new DOMMatrix(getComputedStyle($('bot')).transform).m41;   // freeze where it is
-  botX = Math.round(now); $('bot').style.setProperty('--walk', '0s'); $('bot').style.setProperty('--x', botX + 'px');
+  /* freeze exactly where it is on screen (measured, so a flipped or animating mascot can't jump) */
+  const r = $('bot').getBoundingClientRect(), s = $('stage').getBoundingClientRect();
+  botX = Math.max(0, Math.round(r.left - s.left)); $('bot').style.setProperty('--walk', '0s'); $('bot').style.setProperty('--x', botX + 'px');
   walking = false; clearTimeout(wander.t);
 }
 setTimeout(wander, 4000);
 
 /* tap it: says hi, gets shy, giggles, or shows love */
+let botTapAt = 0;
 const TAPS = [['wave', 'hi!', 2000], ['shy', 'hehe…', 2200], ['giggle', 'hihi!', 1600], ['love', '♥', 2000], ['wave', 'hello!', 2000], ['shy', 'eep!', 2200]];
 $('bot').addEventListener('click', e => {
-  e.stopPropagation();
+  e.stopPropagation(); e.preventDefault();
   if ($('bot')._long) return;   // that was a long-press (colour picker), not a tap
+  if (Date.now() - (botTapAt || 0) < 700) return;   // double-taps count once (no jitter)
+  botTapAt = Date.now();
   lastActivity = Date.now();
   if (curMood === 'sleep') { curMood = ''; updateMood(); }      // tapping wakes it up
   stopWalk();
@@ -1188,6 +1330,7 @@ document.addEventListener('fullscreenchange', fsIcon); document.addEventListener
 tick();
 if (PREVIEW) { $('start').classList.add('hide'); connect(); }
 else $('start').onclick = async () => {
+  tilesReadyAt = Date.now() + 1500;          // the "tap to begin" touch must never land on a tile
   $('start').classList.add('hide'); goFull(); keepAwake();
   try { await startMic(); } catch (e) { $('reply').textContent = 'Microphone blocked (' + e.name + ').'; }
   if (paused) applyPause(true);
