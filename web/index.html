@@ -696,6 +696,50 @@ html.on-stats .switcher button.on { background: #e11d2e; color: #fff; }
   font: 600 13px var(--sans); opacity: 0; transform: scale(.8); pointer-events: none; transition: opacity .2s, transform .2s var(--ease); }
 .editdone.show { opacity: 1; transform: none; pointer-events: auto; }
 html.editing .rhead > span:last-child { opacity: 0; }
+
+/* ======================= overlap fixes ======================= */
+/* the pill shows a name only for the screen you're on, so it always fits between the brand and the link status */
+.switcher button { width: 42px; padding: 0; justify-content: center; white-space: nowrap; font-size: 0; gap: 0; }
+.switcher button svg { width: 16px; height: 16px; flex: none; }
+.switcher button.on { width: auto; padding: 0 14px; font-size: 12.5px; gap: 6px; }
+.top .l { max-width: calc(50% - 150px); white-space: nowrap; overflow: hidden; }
+.top .l span { overflow: hidden; text-overflow: ellipsis; }
+.top .r { max-width: calc(50% - 150px); } .top .r .sq { flex: none; }
+.link { min-width: 0; } .link i { flex: none; } .link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.start { z-index: 100 !important; } .toast { z-index: 95 !important; }   /* messages show above every screen; nothing sits on "Tap to begin" */
+@media (max-height: 480px) { .pcs { grid-template-rows: 48px minmax(0, 1fr) 32px; } .pq section { padding: 8px 18px; } .pq .big { font-size: 38px; margin-top: 2px; } .pq dl { font-size: 12px; gap: 1px 12px; } .pf { font-size: 12px; } .switcher { top: 6px; } }
+/* full-height screens stop where the tablet's visible screen stops (Fire OS reports a taller one) */
+.pad, .stats, .pcs { bottom: auto; height: var(--appH, 100%); }
+
+/* ======================= laptop statistics: four live instruments, edge to edge ======================= */
+.pcs { position: fixed; top: 0; left: 0; right: 0; z-index: 61; transform: translateX(100%); visibility: hidden; transition: transform .38s var(--ease), visibility 0s .38s;
+  background: #0d1117; color: #e8edf2; font-family: Geist, Inter, Roboto, sans-serif; display: grid; grid-template-rows: 54px minmax(0, 1fr) 46px; overflow: hidden; }
+.pcs.open { transform: none; visibility: visible; transition: transform .38s var(--ease); }
+.pcs svg { width: 17px; height: 17px; }
+.pcs .ph { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 16px; font-weight: 500; }
+.pcs .phome { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 15px; border-radius: 18px; border: 1px solid #2a333d; background: transparent; color: #e8edf2; font: 500 13.5px Geist, Roboto, sans-serif; }
+.pcs .phome:active { background: #1b232c; }
+.pq { display: grid; grid-template: 1fr 1fr / 1fr 1fr; min-height: 0; border-top: 1px solid #222b35; border-bottom: 1px solid #222b35; position: relative; }
+.pq section { position: relative; min-width: 0; min-height: 0; overflow: hidden; padding: 12px 18px; }
+.pq section:nth-of-type(odd) { border-right: 1px solid #222b35; } .pq section:nth-of-type(-n+2) { border-bottom: 1px solid #222b35; }
+.pq canvas { position: absolute; left: 0; bottom: 0; width: 100%; height: 56%; }
+.pq .row { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 14px; }
+.pq h3 { margin: 0; font-size: 14px; font-weight: 500; color: var(--c); white-space: nowrap; }
+.pq .nm { font-size: 12px; color: #8c98a5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.pq .lead { min-width: 0; }
+.pq .big { font-size: min(62px, 10vh); line-height: 1; font-weight: 300; letter-spacing: -.04em; font-variant-numeric: tabular-nums; margin-top: 8px; white-space: nowrap; }
+.pq .big small { font-size: .36em; letter-spacing: 0; margin-left: .15em; color: #8c98a5; font-weight: 400; }
+.pq dl { margin: 0; flex: none; display: grid; grid-template-columns: auto auto; gap: 3px 12px; align-content: start; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pq dt { color: #8c98a5; } .pq dd { margin: 0; text-align: right; white-space: nowrap; }
+.pq .hot { color: #ff7a6b; }
+.pcs .pr { display: flex; gap: 8px; }
+.pcs .spd { height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #2a333d; background: transparent; color: #4cc9f0; font: 500 13px Geist, Roboto, sans-serif; white-space: nowrap; }
+.pcs .spd:active { background: #16303a; } .pcs .spd[disabled] { opacity: .65; }
+.pf { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 13px; color: #8c98a5; font-variant-numeric: tabular-nums; white-space: nowrap; gap: 18px; }
+.pf b { color: #e8edf2; font-weight: 500; margin-left: 6px; }
+.pq .off { position: absolute; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; text-align: center; background: rgba(13,17,23,.92); font-size: 16px; padding: 20px; }
+.pcs.nodata .off { display: flex; }
+html.on-pc .switcher { background: #161d26; border-color: #2a333d; } html.on-pc .switcher button { color: #8c98a5; } html.on-pc .switcher button.on { background: #e8edf2; color: #0d1117; }
 </style>
 </head>
 <body class="offline">
@@ -808,9 +852,10 @@ html.editing .rhead > span:last-child { opacity: 0; }
 </div>
 
 <nav class="switcher" id="switcher" aria-label="Screens">
-  <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reelio</button>
-  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg> Home</button>
-  <button data-v="pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14.5h18M12 14.5V20"/></svg>Touchpad</button>
+  <button data-v="stats" aria-label="Reelio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reelio</button>
+  <button data-v="home" aria-label="Home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg> Home</button>
+  <button data-v="pad" aria-label="Touchpad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14.5h18M12 14.5V20"/></svg>Touchpad</button>
+  <button data-v="pc" aria-label="Laptop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19.5h20"/></svg>Laptop</button>
 </nav>
 <div class="stats" id="stats">
   <div class="shead">
@@ -836,6 +881,17 @@ html.editing .rhead > span:last-child { opacity: 0; }
       <div class="leadl" id="agLeadList"></div></div>
   </div>
   <div class="sfoot"><span id="agRev"></span><span>Edit numbers in Jarvis Studio → Reelio stats · 3 fingers ← for home</span></div>
+</div>
+<div class="pcs nodata" id="pcs">
+  <div class="ph"><span>My laptop</span><span class="pr"><button class="spd" id="pcSpeed">Test internet speed</button><button class="phome" id="pcHome" aria-label="Back to Jarvis home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>Home</button></span></div>
+  <div class="pq">
+<section style="--c:#ffb454"><div class="row"><div class="lead"><h3>CPU</h3><div class="nm" id="pcN_cpu">&nbsp;</div><div class="big" id="pcB_cpu">–</div></div><dl><dt>Busy cores</dt><dd id="pcBusy">–</dd><dt>Total cores</dt><dd id="pcCores">–</dd></dl></div><canvas id="pcG_cpu"></canvas></section>
+<section style="--c:#b9a2ff"><div class="row"><div class="lead"><h3>Memory</h3><div class="nm" id="pcN_mem">&nbsp;</div><div class="big" id="pcB_mem">–</div></div><dl><dt>Used</dt><dd id="pcUsed">–</dd><dt>Free</dt><dd id="pcFree">–</dd><dt>Total</dt><dd id="pcTotal">–</dd></dl></div><canvas id="pcG_mem"></canvas></section>
+<section style="--c:#8fd319"><div class="row"><div class="lead"><h3>GPU</h3><div class="nm" id="pcN_gpu">&nbsp;</div><div class="big" id="pcB_gpu">–</div></div><dl><dt>Temperature</dt><dd id="pcTemp">–</dd><dt>Video memory</dt><dd id="pcVram">–</dd><dt>Power</dt><dd id="pcWatts">–</dd></dl></div><canvas id="pcG_gpu"></canvas></section>
+<section style="--c:#4cc9f0"><div class="row"><div class="lead"><h3>Wi-Fi</h3><div class="nm" id="pcN_net">&nbsp;</div><div class="big" id="pcB_net">–</div></div><dl><dt>Upload</dt><dd id="pcUp">–</dd><dt>Link speed</dt><dd id="pcLink">–</dd><dt>Signal</dt><dd id="pcSig">–</dd></dl></div><canvas id="pcG_net"></canvas></section>
+    <div class="off" id="pcOff">Waiting for the laptop</div>
+  </div>
+  <div class="pf"><span>Disk<b id="pcDisk">–</b></span><span>Read<b id="pcRd">–</b></span><span>Write<b id="pcWr">–</b></span><span>Battery<b id="pcBat">–</b></span><span>On for<b id="pcOn">–</b></span></div>
 </div>
 <div class="pad" id="pad">
   <div class="phead">
@@ -1251,20 +1307,22 @@ let screen = 'home';
 function goScreen(s) {
   if (editing && s !== 'home') exitEdit();
   if (s === 'pad' && PREVIEW) { toast('Preview — try it on the tablet'); return; }
+  if (s !== 'home') { closeYTM(); closePicker(); }
   screen = s; padOpen = s === 'pad';
   $('pad').classList.toggle('open', s === 'pad'); if (s !== 'pad') { $('pad').classList.remove('typing'); $('padType').classList.remove('on'); $('typeIn').blur(); mouse('up', { button: 'left' }); $('padL').classList.remove('on'); }
   $('stats').classList.toggle('open', s === 'stats');
+  $('pcs').classList.toggle('open', s === 'pc'); document.documentElement.classList.toggle('on-pc', s === 'pc'); pcWatch(s === 'pc');
   document.documentElement.classList.toggle('on-stats', s === 'stats');
   $('switcher').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === s));
   tilesReadyAt = Date.now() + 600; poke();
 }
 openPad = () => goScreen('pad'); closePad = () => goScreen('home');
-$('editDone').onclick = exitEdit; $('padHome').onclick = () => goScreen('home'); $('statsHome').onclick = () => goScreen('home');
+$('editDone').onclick = exitEdit; $('padHome').onclick = () => goScreen('home'); $('statsHome').onclick = () => goScreen('home'); $('pcHome').onclick = () => goScreen('home');
 $('switcher').querySelectorAll('button').forEach(b => b.onclick = () => goScreen(b.dataset.v));
 /* three fingers: swipe LEFT -> move one screen right (Reelio -> Home -> Touchpad); swipe RIGHT -> the other way.
    Touch events, so it also works on top of the app buttons. */
 (() => {
-  const ORDER = ['stats', 'home', 'pad'];
+  const ORDER = ['stats', 'home', 'pad', 'pc'];
   let sx = 0, sy = 0, on = false, fired = false;
   const mid = ts => { let x = 0, y = 0; for (const p of ts) { x += p.clientX; y += p.clientY; } return [x / ts.length, y / ts.length]; };
   document.addEventListener('touchstart', e => {
@@ -1281,6 +1339,64 @@ $('switcher').querySelectorAll('button').forEach(b => b.onclick = () => goScreen
   }, { capture: true, passive: true });
   document.addEventListener('touchend', e => { if (e.touches.length === 0) on = false; }, { capture: true, passive: true });
 })();
+
+/* ---------- laptop statistics (the laptop only measures while this screen is open) ---------- */
+let laptopOn = true, pcLast = 0, pcSub = 0;
+const pcH = { cpu: [], mem: [], gpu: [], down: [], up: [] }, PCN = 60;    // the last 60 readings, about 90 seconds
+let pcAsked = false;
+function pcWatch(on) {
+  if (PREVIEW) return;
+  if (on) { pcAsked = true; send({ type: 'pc_watch', on: true }); pcStale(); }
+  else if (pcAsked) { pcAsked = false; send({ type: 'pc_watch', on: false }); Object.keys(pcH).forEach(k => pcH[k].length = 0); pcLast = 0; }
+}
+function pcStale() {
+  const old = Date.now() - pcLast > 8000; $('pcs').classList.toggle('nodata', old);
+  if (old) $('pcOff').textContent = laptopOn ? 'Waiting for the laptop' : 'The laptop is not connected. Open Jarvis Helper on it.';
+}
+setInterval(() => { if (screen === 'pc' && document.visibilityState === 'visible') { pcStale(); if (Date.now() - pcSub > 9000) { pcSub = Date.now(); pcWatch(true); } } }, 2000);
+const GB = b => (b / 1073741824).toFixed(1) + ' GB', has = v => v !== null && v !== undefined;
+const rate = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB/s' : Math.round(b / 1024) + ' KB/s';
+const mb = v => v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
+function big(k, v, unit) { $('pcB_' + k).innerHTML = v + (unit ? '<small>' + unit + '</small>' : ''); }
+function txt(id, v, hot) { $(id).textContent = v; $(id).classList.toggle('hot', !!hot); }
+function hist(k, v) { pcH[k].push(v); if (pcH[k].length > PCN) pcH[k].shift(); }
+function graph(id, lines, color, max) {
+  const c = $(id), r = Math.min(2, window.devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
+  if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); }
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(140,152,165,.13)'; g.lineWidth = 1;
+  [.25, .5, .75].forEach(f => { const y = Math.round(h * f) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); });
+  lines.forEach((d, n) => {
+    if (d.length < 2) return;
+    const X = i => w - (d.length - 1 - i) * w / (PCN - 1), Y = v => h - 2 - Math.min(1, v / max) * (h - 8);
+    g.beginPath(); d.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)));
+    g.strokeStyle = n ? 'rgba(232,237,242,.55)' : color; g.lineWidth = n ? 1.5 : 2; g.lineJoin = 'round'; g.setLineDash(n ? [4, 4] : []); g.stroke(); g.setLineDash([]);
+    if (!n) { g.lineTo(w, h); g.lineTo(X(0), h); g.closePath(); g.globalAlpha = .17; g.fillStyle = color; g.fill(); g.globalAlpha = 1; }
+  });
+}
+function showPC(m) {
+  pcLast = Date.now(); pcStale();
+  const u = m.gpu || {}, n = m.net;
+  hist('cpu', m.cpu.pct); hist('mem', m.mem.pct); hist('down', n.down); hist('up', n.up); if (has(u.util)) hist('gpu', u.util);
+  txt('pcN_cpu', m.cpu.name); big('cpu', Math.round(m.cpu.pct), '%'); txt('pcBusy', m.cpu.busy); txt('pcCores', m.cpu.cores);
+  txt('pcN_mem', m.mem.pct >= 90 ? 'Almost full' : 'RAM', m.mem.pct >= 90); big('mem', Math.round(m.mem.pct), '%'); txt('pcUsed', GB(m.mem.used)); txt('pcFree', GB(m.mem.free)); txt('pcTotal', GB(m.mem.total));
+  txt('pcN_gpu', (u.name || 'Reading the graphics card').replace(/NVIDIA GeForce |Laptop GPU/g, '').trim()); has(u.util) ? big('gpu', Math.round(u.util), '%') : big('gpu', '–');
+  txt('pcTemp', has(u.temp) ? Math.round(u.temp) + ' °C' : '–', u.temp >= 85); txt('pcVram', has(u.used) ? (u.used / 1024).toFixed(1) + ' / ' + (u.total / 1024).toFixed(0) + ' GB' : '–'); txt('pcWatts', has(u.watts) ? Math.round(u.watts) + ' W' : '–');
+  txt('pcN_net', 'Download now' + (n.band ? ', ' + n.band : '')); big('net', mb(n.down), 'Mbps'); txt('pcUp', mb(n.up) + ' Mbps'); txt('pcLink', has(n.link) ? Math.round(n.link) + ' Mbps' : '–'); txt('pcSig', has(n.signal) ? Math.round(n.signal) + '%' : '–');
+  txt('pcDisk', Math.round(m.disk.used / 1073741824) + ' of ' + Math.round(m.disk.total / 1073741824) + ' GB'); txt('pcRd', rate(m.disk.read)); txt('pcWr', rate(m.disk.write));
+  txt('pcBat', m.bat ? m.bat.pct + '%' + (m.bat.plugged ? ' plugged in' : '') : '–'); txt('pcOn', Math.floor(m.up / 3600) + 'h ' + Math.floor(m.up % 3600 / 60) + 'm');
+  drawPC();
+}
+function drawPC() {
+  if (screen !== 'pc') return;
+  graph('pcG_cpu', [pcH.cpu], '#ffb454', 100); graph('pcG_mem', [pcH.mem], '#b9a2ff', 100); graph('pcG_gpu', [pcH.gpu], '#8fd319', 100);
+  graph('pcG_net', [pcH.down, pcH.up], '#4cc9f0', Math.max(1, ...pcH.down, ...pcH.up) * 1.15);
+}
+addEventListener('resize', () => setTimeout(drawPC, 60));
+let spdT = 0;
+$('pcSpeed').onclick = () => { if (!laptopOn) { toast('Open Jarvis Helper on the laptop'); return; }
+  $('pcSpeed').disabled = true; $('pcSpeed').textContent = 'Testing…'; send({ type: 'speed_test' }); clearTimeout(spdT); spdT = setTimeout(() => showSpeed(null), 25000); };
+function showSpeed(v) { clearTimeout(spdT); $('pcSpeed').disabled = false; $('pcSpeed').textContent = has(v) ? 'Internet ' + Math.round(v) + ' Mbps' : 'Test failed, try again'; }
 
 /* ---------- Reelio agency stats ---------- */
 const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : Number(n || 0).toLocaleString('en-IN');
@@ -1478,7 +1594,7 @@ function savedCfg() { if (PREVIEW) return null; try { return JSON.parse(localSto
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + (PREVIEW ? '/pws' : '/ws') + (KEY ? '?k=' + encodeURIComponent(KEY) : ''));
   ws.binaryType = 'arraybuffer';
-  ws.onopen = () => { setLink('on', PREVIEW ? 'Studio preview' : 'Linked'); send({ type: 'hello', cfg: savedCfg() }); if (micInfo) send({ type: 'mic_ok', info: micInfo }); };
+  ws.onopen = () => { setLink('on', PREVIEW ? 'Studio preview' : 'Linked'); send({ type: 'hello', cfg: savedCfg() }); if (micInfo) send({ type: 'mic_ok', info: micInfo }); if (screen === 'pc') pcWatch(true); };
   ws.onclose = () => { if (asleep) return; setLink('wait', 'Reconnecting'); setState('offline'); setTimeout(connect, 3000); };
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
@@ -1495,11 +1611,13 @@ function connect() {
     else if (m.type === 'reply') { $('reply').textContent = m.text; play(m); }
     else if (m.type === 'toast') toast(m.text);
     else if (m.type === 'volume') showVolume(m.value, true);
-    else if (m.type === 'laptop') { setLink(m.online ? 'on' : 'wait', m.online ? 'Linked' : 'Laptop offline'); if (!m.online) toast('Start Jarvis Helper on the laptop to control it'); }
+    else if (m.type === 'laptop') { laptopOn = m.online; if (screen === 'pc') pcWatch(true); setLink(m.online ? 'on' : 'wait', m.online ? 'Linked' : 'Laptop offline'); if (!m.online) toast('Start Jarvis Helper on the laptop to control it'); }
     else if (m.type === 'media') showMedia(m);
     else if (m.type === 'music_results') showResults(m);
     else if (m.type === 'tabs_list') showTabs(m);
     else if (m.type === 'agency') showAgency(m);
+    else if (m.type === 'pc') showPC(m);
+    else if (m.type === 'speed') showSpeed(m.mbps);
     else if (m.type === 'sleep') goToSleep();
   };
 }
