@@ -708,6 +708,10 @@ html.editing .rhead > span:last-child { opacity: 0; }
 .link { min-width: 0; } .link i { flex: none; } .link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .start { z-index: 100 !important; } .toast { z-index: 95 !important; }   /* messages show above every screen; nothing sits on "Tap to begin" */
 @media (max-height: 480px) { .pcs { grid-template-rows: 48px minmax(0, 1fr) 32px; } .pq section { padding: 8px 18px; } .pq .big { font-size: 38px; margin-top: 2px; } .pq dl { font-size: 12px; gap: 1px 12px; } .pf { font-size: 12px; } .switcher { top: 6px; } }
+.mono .dateline, .dateline { color: var(--ink) !important; opacity: .72; }                 /* the date was too dark to read */
+.stats .brandmark span { color: #a3101f !important; }
+.sc .k { white-space: nowrap; letter-spacing: .5px; } .sc .k svg { flex: none; }        /* card titles stay on one line */
+.pad .phead, .stats .shead { padding-top: 40px; }
 /* full-height screens stop where the tablet's visible screen stops (Fire OS reports a taller one) */
 .pad, .stats, .pcs { bottom: auto; height: var(--appH, 100%); }
 
