@@ -1479,6 +1479,17 @@ async def ws_handler(request):
                         asyncio.create_task(HELPER.fire("press_enter"))
                     elif key in ("backspace", "esc", "tab", "left", "right", "up", "down"):
                         asyncio.create_task(HELPER.fire("key", name=key))
+                elif d.get("type") == "pc_watch" and CLOUD:   # the PC stats screen opened / is still open / closed
+                    s.pc_until = time.time() + 25 if d.get("on") else 0
+                    await HELPER.fire("pc_watch", on=any(getattr(x, "pc_until", 0) > time.time() for x in SESSIONS))
+                elif d.get("type") == "speed_test" and CLOUD:
+                    async def _speed(sess=s):
+                        try:
+                            await sess.send(type="speed", mbps=await HELPER.call("speed_test"))
+                        except Exception as e:
+                            log.info("Speed test: %s", e)
+                            await sess.send(type="speed", mbps=None)
+                    asyncio.create_task(_speed())
                 elif d.get("type") == "mouse" and CLOUD:      # the touchpad screen
                     act = str(d.get("op", ""))
                     if act in ("move", "click", "scroll", "down", "up"):
@@ -1681,6 +1692,13 @@ async def helper_ws(request):
                     await s.send(type="volume", value=d.get("volume", 50))
             elif d.get("type") == "media":
                 asyncio.create_task(publish_media(d))
+            elif d.get("type") == "pc":                        # laptop statistics: only to screens showing them
+                for s in list(SESSIONS):
+                    if getattr(s, "pc_until", 0) > time.time():
+                        try:
+                            await s.send(**d)
+                        except Exception:
+                            pass
     finally:
         if HELPER.ws is ws:
             HELPER.ws = None
